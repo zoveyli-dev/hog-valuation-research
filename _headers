@@ -1,0 +1,12 @@
+# Cloudflare Pages cache headers: keep daily quote snapshots fresh for visitors
+/index.html
+  Cache-Control: public, max-age=300, must-revalidate
+
+/data.js
+  Cache-Control: public, max-age=300, must-revalidate
+
+/raw_snapshot.json
+  Cache-Control: public, max-age=300, must-revalidate
+
+/hog_valuation_data.csv
+  Cache-Control: public, max-age=300, must-revalidate

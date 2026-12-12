@@ -1,0 +1,41 @@
+name: Update Hog Valuation Data
+
+on:
+  schedule:
+    # 每个工作日 16:35 北京时间（UTC 08:35），A股 15:00 与港股 16:10 均已收盘
+    - cron: '35 8 * * 1-5'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update-hog-valuation
+  cancel-in-progress: false
+
+jobs:
+  update-data:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Fetch latest quotes, FX, and balance sheets
+        run: python fetch_hog_valuation.py
+
+      - name: Commit and push updated snapshots if changed
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data.js raw_snapshot.json hog_valuation_data.csv
+          if git diff --cached --quiet; then
+            echo "No data changes detected."
+          else
+            git commit -m "chore(data): auto-update hog valuation snapshot"
+            git push
+          fi

@@ -1,0 +1,3781 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>A/H 生猪养殖头均估值看板</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-soft: #f8fafc;
+      --surface-hover: #f1f5f9;
+      --border: #e5e7eb;
+      --border-strong: #d1d5db;
+      --ink: #0f172a;
+      --ink-secondary: #475569;
+      --ink-muted: #94a3b8;
+      --primary: #1e3a5f;
+      --primary-hover: #152c4a;
+      --accent-ev: #0f766e;
+      --accent-27: #4338ca;
+      --accent-27-bg: #f5f7ff;
+      --accent-27-border: #dbe2fe;
+      --amber: #d97706;
+      --green: #059669;
+      --red: #dc2626;
+      --radius: 12px;
+      --radius-sm: 8px;
+      --shadow-xs: 0 1px 2px rgba(15, 23, 42, 0.04);
+      --shadow-md: 0 10px 30px rgba(15, 23, 42, 0.12);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.5;
+      font-size: 13px;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .num {
+      font-variant-numeric: tabular-nums;
+      font-feature-settings: "tnum";
+    }
+
+    .hidden { display: none !important; }
+
+    .page {
+      max-width: 1340px;
+      margin: 0 auto;
+      padding: 18px 22px 44px;
+    }
+
+    /* ── Compact Top Header ────────────────────────────────── */
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+
+    .topbar-left {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .topbar-title-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .topbar h1 {
+      font-size: 19px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+    }
+
+    .meta-line {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 4px 12px;
+      font-size: 12px;
+      color: var(--ink-muted);
+    }
+
+    .meta-line strong {
+      color: var(--ink-secondary);
+      font-weight: 600;
+    }
+
+    .status-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #10b981;
+      display: inline-block;
+      margin-right: 4px;
+      vertical-align: middle;
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      height: 32px;
+      padding: 0 12px;
+      border-radius: var(--radius-sm);
+      font-size: 12.5px;
+      font-weight: 500;
+      cursor: pointer;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--ink-secondary);
+      transition: all 0.14s ease;
+      white-space: nowrap;
+    }
+
+    .btn:hover {
+      border-color: #94a3b8;
+      color: var(--ink);
+      background: var(--surface-soft);
+    }
+
+    .btn-primary {
+      background: var(--ink);
+      border-color: var(--ink);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover {
+      background: #1e293b;
+      border-color: #1e293b;
+      color: #ffffff;
+    }
+
+    /* ── Unified Single-Row Toolbar ────────────────────────── */
+    .toolbar {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 8px 12px;
+      margin-bottom: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px 14px;
+      flex-wrap: wrap;
+      box-shadow: var(--shadow-xs);
+    }
+
+    .tb-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .tb-sep {
+      width: 1px;
+      height: 18px;
+      background: var(--border);
+    }
+
+    .segmented {
+      display: inline-flex;
+      align-items: center;
+      background: #f1f5f9;
+      border-radius: var(--radius-sm);
+      padding: 2px;
+      gap: 2px;
+    }
+
+    .segmented button {
+      border: none;
+      background: transparent;
+      color: var(--ink-secondary);
+      height: 28px;
+      padding: 0 10px;
+      font-size: 12.2px;
+      font-weight: 500;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.14s ease;
+      white-space: nowrap;
+    }
+
+    .segmented button:hover:not(.active) {
+      color: var(--ink);
+      background: rgba(255, 255, 255, 0.55);
+    }
+
+    .segmented button.active {
+      background: var(--surface);
+      color: var(--ink);
+      font-weight: 600;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
+    }
+
+    .segmented button.btn-proj-tab.active {
+      color: var(--accent-27);
+    }
+
+    /* Unified Pill Controls */
+    .pill-group {
+      display: inline-flex;
+      align-items: center;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 2px;
+      gap: 2px;
+    }
+
+    .pill-group-label {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--ink-muted);
+      padding: 0 6px;
+      user-select: none;
+    }
+
+    .pill-btn {
+      border: none;
+      background: transparent;
+      color: var(--ink-secondary);
+      height: 26px;
+      padding: 0 9px;
+      font-size: 12px;
+      font-weight: 500;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.14s ease;
+      white-space: nowrap;
+    }
+
+    .pill-btn:hover {
+      background: #e2e8f0;
+      color: var(--ink);
+    }
+
+    .pill-btn.active {
+      background: var(--accent-27);
+      color: #ffffff;
+      font-weight: 600;
+    }
+
+    .pill-btn-subtle {
+      color: var(--ink-muted);
+      border-left: 1px solid var(--border);
+      border-radius: 0 6px 6px 0;
+      padding: 0 8px;
+      margin-left: 1px;
+    }
+
+    .pill-btn-subtle:hover {
+      background: #eef2ff;
+      color: var(--accent-27);
+    }
+
+    .chip-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 32px;
+      padding: 0 11px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink-secondary);
+      font-size: 12.2px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.14s ease;
+      white-space: nowrap;
+    }
+
+    .chip-toggle:hover {
+      border-color: var(--border-strong);
+      color: var(--ink);
+      background: var(--surface-soft);
+    }
+
+    .chip-toggle.on {
+      border-color: #cbd5e1;
+      background: #f8fafc;
+      color: var(--ink);
+      font-weight: 600;
+    }
+
+    .chip-toggle.on-27 {
+      border-color: var(--accent-27-border);
+      background: var(--accent-27-bg);
+      color: var(--accent-27);
+      font-weight: 600;
+    }
+
+    .chip-toggle.on-27 .chip-dot {
+      background: var(--accent-27);
+    }
+
+    .chip-toggle.open {
+      border-color: var(--ink);
+      color: var(--ink);
+      background: #f1f5f9;
+    }
+
+    .chip-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #cbd5e1;
+      transition: background 0.14s ease;
+    }
+
+    .chip-toggle.on .chip-dot {
+      background: var(--accent-ev);
+    }
+
+    .chip-count {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--ink-secondary);
+      background: #f1f5f9;
+      padding: 1px 6px;
+      border-radius: 999px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Stock Filter Popover */
+    .popover-wrap {
+      position: relative;
+      display: inline-flex;
+    }
+
+    .stock-filter-popover {
+      position: absolute;
+      left: 0;
+      top: calc(100% + 6px);
+      width: 308px;
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-md);
+      padding: 10px;
+      z-index: 600;
+    }
+
+    .sf-quick-bar {
+      display: flex;
+      gap: 4px;
+      flex-wrap: wrap;
+      padding-bottom: 8px;
+      margin-bottom: 6px;
+      border-bottom: 1px solid #f1f5f9;
+    }
+
+    .sf-quick-btn {
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      color: var(--ink-secondary);
+      border-radius: 6px;
+      padding: 3px 8px;
+      font-size: 11.5px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.12s ease;
+    }
+
+    .sf-quick-btn:hover {
+      border-color: var(--ink);
+      color: var(--ink);
+      background: #ffffff;
+    }
+
+    .sf-list {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .sf-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 6px 8px;
+      border-radius: 7px;
+      cursor: pointer;
+      font-size: 12.5px;
+      transition: background 0.12s ease;
+    }
+
+    .sf-item:hover { background: var(--surface-soft); }
+
+    .sf-item-left {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-weight: 500;
+      color: var(--ink);
+    }
+
+    .sf-item input {
+      accent-color: var(--ink);
+      width: 14px;
+      height: 14px;
+      cursor: pointer;
+    }
+
+    .sf-code {
+      font-size: 11px;
+      color: var(--ink-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* ── Slim Inline Drawers (SOTP & 2027 Params) ──────────── */
+    .drawer {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 11px 14px;
+      margin-bottom: 12px;
+      box-shadow: var(--shadow-xs);
+    }
+
+    .drawer-27 {
+      border-color: var(--accent-27-border);
+      background: linear-gradient(180deg, #fafbff 0%, #ffffff 100%);
+    }
+
+    .drawer-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px 16px;
+    }
+
+    .drawer-left,
+    .drawer-right {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px 14px;
+    }
+
+    .drawer-title {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .drawer-27 .drawer-title { color: var(--accent-27); }
+
+    .macro-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      color: var(--ink-secondary);
+    }
+
+    .price-slider {
+      width: 96px;
+      accent-color: var(--accent-27);
+      cursor: pointer;
+    }
+
+    .mini-num-input {
+      width: 58px;
+      height: 26px;
+      border: 1px solid var(--border-strong);
+      border-radius: 6px;
+      padding: 0 6px;
+      font-size: 12.2px;
+      font-weight: 600;
+      color: var(--accent-27);
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+      background: #ffffff;
+      outline: none;
+    }
+
+    .mini-num-input:focus {
+      border-color: var(--accent-27);
+      box-shadow: 0 0 0 2px rgba(67, 56, 202, 0.12);
+    }
+
+    .quick-price-group {
+      display: inline-flex;
+      gap: 3px;
+    }
+
+    .qp-btn {
+      border: 1px solid var(--border);
+      background: #ffffff;
+      color: var(--ink-secondary);
+      border-radius: 5px;
+      height: 24px;
+      padding: 0 6px;
+      font-size: 11.2px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.12s ease;
+    }
+
+    .qp-btn:hover { border-color: var(--accent-27); color: var(--accent-27); }
+    .qp-btn.active { background: var(--accent-27); color: #ffffff; border-color: var(--accent-27); }
+
+    .inline-check {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 12px;
+      color: var(--ink-secondary);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .inline-check input {
+      accent-color: var(--accent-27);
+      width: 14px;
+      height: 14px;
+      cursor: pointer;
+    }
+
+    .mini-btn {
+      border: 1px solid var(--border);
+      background: #ffffff;
+      color: var(--ink-secondary);
+      border-radius: 6px;
+      height: 26px;
+      padding: 0 9px;
+      font-size: 11.8px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.12s ease;
+      white-space: nowrap;
+    }
+
+    .mini-btn:hover {
+      border-color: #94a3b8;
+      color: var(--ink);
+    }
+
+    .mini-btn.active {
+      background: var(--ink);
+      color: #ffffff;
+      border-color: var(--ink);
+    }
+
+    .drawer-27 .mini-btn.active {
+      background: var(--accent-27);
+      border-color: var(--accent-27);
+    }
+
+    .drawer-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid #eef2f6;
+    }
+
+    .comp-mini-card {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 10px 12px;
+    }
+
+    .comp-mini-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 7px;
+    }
+
+    .comp-mini-name {
+      font-size: 12.8px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .comp-mini-tag {
+      font-size: 10.8px;
+      color: var(--ink-muted);
+      background: #f1f5f9;
+      padding: 1px 6px;
+      border-radius: 4px;
+      font-weight: 500;
+    }
+
+    .comp-input-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 5px;
+    }
+
+    .comp-field-label {
+      font-size: 11.5px;
+      color: var(--ink-secondary);
+      white-space: nowrap;
+      min-width: 56px;
+    }
+
+    .comp-input {
+      width: 100%;
+      height: 27px;
+      border: 1px solid var(--border-strong);
+      border-radius: 6px;
+      padding: 0 7px;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--ink);
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+      outline: none;
+    }
+
+    .comp-input:focus {
+      border-color: var(--accent-27);
+      box-shadow: 0 0 0 2px rgba(67, 56, 202, 0.12);
+    }
+
+    .comp-input:disabled {
+      background: #f8fafc;
+      color: var(--ink-muted);
+      cursor: not-allowed;
+    }
+
+    .comp-unit {
+      font-size: 11.2px;
+      color: var(--ink-muted);
+      white-space: nowrap;
+    }
+
+    .comp-note {
+      font-size: 11px;
+      color: var(--ink-muted);
+      line-height: 1.4;
+      margin-top: 4px;
+    }
+
+    /* ── Unified Slim KPI Ribbon ───────────────────────────── */
+    .kpi-ribbon {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      margin-bottom: 14px;
+      box-shadow: var(--shadow-xs);
+      overflow: hidden;
+    }
+
+    .kpi-cell {
+      padding: 13px 18px;
+      border-right: 1px solid #f1f5f9;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .kpi-cell:last-child { border-right: none; }
+
+    .kpi-label {
+      font-size: 11.5px;
+      color: var(--ink-muted);
+      font-weight: 500;
+    }
+
+    .kpi-val {
+      font-size: 21px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+      line-height: 1.25;
+    }
+
+    .kpi-unit {
+      font-size: 12px;
+      font-weight: 400;
+      color: var(--ink-muted);
+      margin-left: 2px;
+    }
+
+    .kpi-sub {
+      font-size: 11.8px;
+      color: var(--ink-secondary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .kpi-sub strong {
+      color: var(--ink);
+      font-weight: 600;
+    }
+
+    /* ── Shared Surface Card ───────────────────────────────── */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-xs);
+      margin-bottom: 14px;
+    }
+
+    .card-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      padding: 13px 18px;
+      border-bottom: 1px solid #f1f5f9;
+    }
+
+    .card-head-left {
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .card-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .card-hint {
+      font-size: 11.8px;
+      color: var(--ink-muted);
+    }
+
+    .card-head-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* ── Main Data Table ───────────────────────────────────── */
+    .table-scroll {
+      overflow-x: auto;
+    }
+
+    table.data-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12.6px;
+      min-width: 960px;
+    }
+
+    table.data-table.has-proj-27 {
+      min-width: 1120px;
+      font-size: 12.2px;
+    }
+
+    table.data-table.has-proj-full {
+      min-width: 1460px;
+      font-size: 12px;
+    }
+
+    table.data-table thead th {
+      background: #f8fafc;
+      color: var(--ink-secondary);
+      font-weight: 600;
+      font-size: 11.5px;
+      text-align: right;
+      padding: 9px 9px;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+
+    table.data-table thead th.sortable {
+      cursor: pointer;
+      user-select: none;
+      transition: background 0.12s ease, color 0.12s ease;
+    }
+
+    table.data-table thead th.sortable:hover {
+      background: #f1f5f9;
+      color: var(--ink);
+    }
+
+    table.data-table thead th.sort-active {
+      color: var(--ink);
+      font-weight: 700;
+    }
+
+    table.data-table thead th.th-proj {
+      background: var(--accent-27-bg);
+      color: var(--accent-27);
+    }
+
+    table.data-table thead th.th-proj.sortable:hover {
+      background: #eef2ff;
+    }
+
+    .sort-ind {
+      display: inline-block;
+      margin-left: 3px;
+      font-size: 9.5px;
+      opacity: 0.35;
+      vertical-align: middle;
+    }
+
+    table.data-table thead th.sort-active .sort-ind {
+      opacity: 1;
+      color: var(--ink);
+    }
+
+    table.data-table thead th.th-proj.sort-active .sort-ind {
+      color: var(--accent-27);
+    }
+
+    table.data-table thead th:first-child,
+    table.data-table tbody td:first-child {
+      text-align: left;
+      padding-left: 18px;
+      position: sticky;
+      left: 0;
+      z-index: 3;
+    }
+
+    table.data-table thead th:first-child {
+      z-index: 4;
+      background: #f8fafc;
+      border-right: 1px solid #eef2f6;
+      box-shadow: 4px 0 8px rgba(15, 23, 42, 0.04);
+    }
+
+    table.data-table tbody td:first-child {
+      background: #ffffff;
+      border-right: 1px solid #f1f5f9;
+      box-shadow: 4px 0 8px rgba(15, 23, 42, 0.04);
+    }
+
+    table.data-table thead th:last-child,
+    table.data-table tbody td:last-child {
+      text-align: center;
+      padding-right: 16px;
+      position: sticky;
+      right: 0;
+      z-index: 3;
+    }
+
+    table.data-table thead th:last-child {
+      z-index: 4;
+      background: #f8fafc;
+      border-left: 1px solid #eef2f6;
+      box-shadow: -6px 0 10px rgba(15, 23, 42, 0.04);
+    }
+
+    table.data-table tbody td:last-child {
+      background: #ffffff;
+      border-left: 1px solid #f1f5f9;
+      box-shadow: -6px 0 10px rgba(15, 23, 42, 0.04);
+    }
+
+    table.data-table tbody tr {
+      border-bottom: 1px solid #f1f5f9;
+      cursor: pointer;
+      transition: background 0.12s ease;
+    }
+
+    table.data-table tbody tr:last-child { border-bottom: none; }
+    table.data-table tbody tr:hover { background: #f8fafc; }
+    table.data-table tbody tr:hover td:first-child,
+    table.data-table tbody tr:hover td:last-child { background: #f8fafc; }
+
+    table.data-table tbody tr.row-ref { background: #fafafe; }
+    table.data-table tbody tr.row-ref td:first-child,
+    table.data-table tbody tr.row-ref td:last-child { background: #fafafe; }
+    table.data-table tbody tr.row-ref:hover,
+    table.data-table tbody tr.row-ref:hover td:first-child,
+    table.data-table tbody tr.row-ref:hover td:last-child { background: #f3f4fc; }
+
+    table.data-table tbody td {
+      padding: 11px 9px;
+      text-align: right;
+      vertical-align: middle;
+      white-space: nowrap;
+      color: var(--ink);
+    }
+
+    table.data-table tbody td.td-muted { color: var(--ink-secondary); }
+
+    table.data-table tbody td.td-proj {
+      background: rgba(245, 247, 255, 0.55);
+      color: var(--accent-27);
+      font-weight: 500;
+    }
+
+    table.data-table tbody tr.empty-row { cursor: default; }
+    table.data-table tbody tr.empty-row:hover { background: transparent; }
+    table.data-table tbody td.empty-state {
+      position: static;
+      box-shadow: none;
+      text-align: center;
+      padding: 36px 16px;
+      white-space: normal;
+      background: transparent;
+      color: var(--ink-muted);
+    }
+
+    /* Stock cell */
+    .stock-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .stock-sub {
+      font-size: 11px;
+      color: var(--ink-muted);
+      margin-top: 1px;
+    }
+
+    .mkt-tag {
+      display: inline-block;
+      font-size: 10px;
+      font-weight: 600;
+      padding: 0 5px;
+      line-height: 17px;
+      border-radius: 4px;
+      letter-spacing: 0.01em;
+    }
+
+    .mkt-a { background: #fef2f2; color: #b91c1c; }
+    .mkt-h { background: #eff6ff; color: #1d4ed8; }
+    .mkt-ah { background: #f3f0ff; color: #6d28d9; }
+
+    .cell-main { font-weight: 600; color: var(--ink); }
+    .cell-sub { font-size: 10.8px; color: var(--ink-muted); margin-top: 1px; font-weight: 400; }
+
+    table.data-table tbody td.val-mc, .val-mc { font-weight: 700; color: var(--ink); }
+    table.data-table tbody td.val-ev, .val-ev { font-weight: 700; color: var(--accent-ev); }
+    table.data-table tbody td.val-27, .val-27 { font-weight: 700; color: var(--accent-27); }
+    table.data-table tbody td.val-warn, .val-warn { color: var(--amber); font-weight: 600; }
+    table.data-table tbody td.txt-pos, .txt-pos { color: var(--green); font-weight: 600; }
+    table.data-table tbody td.txt-neg, .txt-neg { color: var(--red); font-weight: 600; }
+
+    button:focus:not(:focus-visible) { outline: none; }
+
+    .table-input {
+      width: 58px;
+      height: 24px;
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+      border-radius: 5px;
+      padding: 0 5px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--accent-27);
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+      outline: none;
+      transition: border-color 0.12s ease, box-shadow 0.12s ease;
+    }
+
+    .table-input-vol { width: 64px; }
+
+    .table-input:focus {
+      border-color: var(--accent-27);
+      box-shadow: 0 0 0 2px rgba(67, 56, 202, 0.14);
+    }
+
+    .pe-pill {
+      display: inline-block;
+      border-radius: 5px;
+      padding: 1px 6px;
+      font-weight: 600;
+      font-size: 11.8px;
+    }
+
+    .pe-deep-low { background: #d1fae5; color: #065f46; }
+    .pe-low { background: #ecfdf5; color: #047857; }
+    .pe-mid { background: #eff6ff; color: #1d4ed8; }
+    .pe-high { background: #f1f5f9; color: #475569; }
+    .pe-loss { background: #fef2f2; color: #b91c1c; }
+
+    .ghost-link {
+      border: none;
+      background: transparent;
+      color: var(--ink-muted);
+      font-size: 12px;
+      font-weight: 500;
+      padding: 4px 8px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.12s ease;
+    }
+
+    .ghost-link:hover {
+      background: #f1f5f9;
+      color: var(--ink);
+    }
+
+    /* ── 2027 PE Sensitivity Matrix ────────────────────────── */
+    .matrix-card {
+      border-color: var(--accent-27-border);
+    }
+
+    .matrix-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12.5px;
+      min-width: 720px;
+    }
+
+    .matrix-table th,
+    .matrix-table td {
+      padding: 9px 12px;
+      border-bottom: 1px solid #f1f5f9;
+      text-align: center;
+    }
+
+    .matrix-table tbody tr:last-child td { border-bottom: none; }
+
+    .matrix-table thead th {
+      background: var(--accent-27-bg);
+      color: var(--accent-27);
+      font-weight: 600;
+      font-size: 11.8px;
+    }
+
+    .matrix-table thead th.col-cur-price {
+      background: #e0e7ff;
+      color: #312e81;
+      box-shadow: inset 0 -2px 0 var(--accent-27);
+    }
+
+    .matrix-table th:first-child,
+    .matrix-table td:first-child {
+      text-align: left;
+      padding-left: 18px;
+      min-width: 175px;
+    }
+
+    .matrix-cell-main { font-size: 13px; font-weight: 700; }
+    .matrix-cell-sub { font-size: 10.8px; color: var(--ink-muted); margin-top: 1px; }
+    .matrix-td-deep { background: rgba(209, 250, 229, 0.35); }
+    .matrix-td-low { background: rgba(236, 253, 245, 0.45); }
+    .matrix-td-mid { background: rgba(239, 246, 255, 0.35); }
+    .matrix-td-loss { background: rgba(254, 242, 242, 0.5); }
+
+    /* ── Charts Section (Clean & Collapsible) ──────────────── */
+    .charts-body {
+      display: grid;
+      grid-template-columns: 1.35fr 1fr;
+      gap: 0;
+    }
+
+    .charts-body.single-col {
+      grid-template-columns: 1fr;
+    }
+
+    .chart-pane {
+      padding: 16px 20px 14px;
+    }
+
+    .chart-pane + .chart-pane {
+      border-left: 1px solid #f1f5f9;
+    }
+
+    .chart-pane-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+
+    .chart-pane-title {
+      font-size: 12.8px;
+      font-weight: 600;
+      color: var(--ink-secondary);
+    }
+
+    .legend {
+      display: flex;
+      gap: 12px;
+      font-size: 11.5px;
+      color: var(--ink-muted);
+      align-items: center;
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .legend-swatch {
+      width: 9px;
+      height: 9px;
+      border-radius: 2px;
+      display: inline-block;
+    }
+
+    .chart-wrap svg {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    .charts-body.single-col .chart-wrap svg {
+      max-height: 310px;
+      margin: 0 auto;
+    }
+
+    .bar-group {
+      cursor: pointer;
+      transition: opacity 0.14s ease;
+    }
+
+    .bar-group:hover { opacity: 0.84; }
+
+    .empty-state {
+      text-align: center;
+      padding: 32px 16px;
+      color: var(--ink-muted);
+      font-size: 13px;
+    }
+
+    /* ── Collapsible Insights & Methodology Accordion ──────── */
+    .accordion-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+      padding: 12px 18px;
+      cursor: pointer;
+      user-select: none;
+      transition: background 0.12s ease;
+    }
+
+    .accordion-head:hover { background: var(--surface-soft); }
+
+    .accordion-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .accordion-teaser {
+      font-size: 12px;
+      color: var(--ink-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .accordion-body {
+      border-top: 1px solid #f1f5f9;
+      padding: 16px 18px;
+    }
+
+    .bottom-cols {
+      display: grid;
+      grid-template-columns: 1.15fr 1fr;
+      gap: 20px;
+    }
+
+    .sub-heading {
+      font-size: 12.2px;
+      font-weight: 700;
+      color: var(--ink-secondary);
+      margin-bottom: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.02em;
+    }
+
+    .insight-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .insight-list li {
+      font-size: 12.6px;
+      color: var(--ink-secondary);
+      padding-left: 12px;
+      border-left: 2px solid #cbd5e1;
+      line-height: 1.55;
+    }
+
+    .insight-list li strong { color: var(--ink); font-weight: 600; }
+
+    .formula-box {
+      background: var(--surface-soft);
+      border: 1px solid #eef2f6;
+      border-radius: 8px;
+      padding: 11px 13px;
+      margin-bottom: 10px;
+      font-size: 12.2px;
+      color: var(--ink-secondary);
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .formula-box code {
+      background: #e2e8f0;
+      color: var(--ink);
+      padding: 1px 5px;
+      border-radius: 4px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 11.5px;
+    }
+
+    .source-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 12px;
+      color: var(--ink-secondary);
+    }
+
+    .source-list a {
+      color: var(--primary);
+      text-decoration: none;
+    }
+
+    .source-list a:hover { text-decoration: underline; }
+
+    .footer {
+      text-align: center;
+      font-size: 11.5px;
+      color: var(--ink-muted);
+      padding-top: 8px;
+    }
+
+    /* ── Floating Tooltip ──────────────────────────────────── */
+    .tooltip {
+      position: fixed;
+      z-index: 900;
+      pointer-events: none;
+      background: rgba(15, 23, 42, 0.94);
+      color: #f8fafc;
+      padding: 10px 13px;
+      border-radius: 9px;
+      font-size: 12px;
+      box-shadow: var(--shadow-md);
+      max-width: 300px;
+      opacity: 0;
+      transform: translateY(3px);
+      transition: opacity 0.1s ease, transform 0.1s ease;
+    }
+
+    .tooltip.visible { opacity: 1; transform: translateY(0); }
+
+    .tooltip-title {
+      font-weight: 600;
+      font-size: 12.8px;
+      margin-bottom: 5px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+      padding-bottom: 4px;
+    }
+
+    .tooltip-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 14px;
+      margin: 2px 0;
+    }
+
+    /* ── Audit Modal ───────────────────────────────────────── */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.45);
+      backdrop-filter: blur(2px);
+      z-index: 1000;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal {
+      background: #ffffff;
+      border-radius: 14px;
+      width: 100%;
+      max-width: 720px;
+      max-height: 86vh;
+      overflow-y: auto;
+      box-shadow: 0 24px 50px rgba(15, 23, 42, 0.22);
+      border: 1px solid var(--border);
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 15px 22px;
+      border-bottom: 1px solid #f1f5f9;
+      position: sticky;
+      top: 0;
+      background: #ffffff;
+      z-index: 2;
+    }
+
+    .modal-header h3 { font-size: 15.5px; font-weight: 700; }
+
+    .modal-close {
+      border: none;
+      background: #f1f5f9;
+      width: 28px;
+      height: 28px;
+      border-radius: 7px;
+      font-size: 17px;
+      cursor: pointer;
+      color: var(--ink-secondary);
+    }
+
+    .modal-close:hover { background: #e2e8f0; color: var(--ink); }
+
+    .modal-body { padding: 18px 22px 24px; }
+
+    .audit-section { margin-bottom: 16px; }
+
+    .audit-section h4 {
+      font-size: 12.8px;
+      font-weight: 700;
+      color: var(--ink);
+      margin-bottom: 8px;
+    }
+
+    .kv-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 7px 14px;
+      background: var(--surface-soft);
+      border: 1px solid #eef2f6;
+      border-radius: 9px;
+      padding: 11px 13px;
+      font-size: 12.5px;
+    }
+
+    .kv-item {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .kv-k { color: var(--ink-muted); white-space: nowrap; flex-shrink: 0; }
+    .kv-v { font-weight: 600; color: var(--ink); text-align: right; }
+
+    .audit-note {
+      background: #f8fafc;
+      border: 1px solid #eef2f6;
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 12.4px;
+      color: var(--ink-secondary);
+      line-height: 1.55;
+    }
+
+    .audit-link {
+      display: block;
+      margin-top: 6px;
+      font-size: 11.8px;
+      color: var(--primary);
+      word-break: break-all;
+      text-decoration: none;
+    }
+
+    .audit-link:hover { text-decoration: underline; }
+
+    .seg-mini-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+      margin-top: 8px;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      overflow: hidden;
+    }
+
+    .seg-mini-table th,
+    .seg-mini-table td {
+      padding: 6px 10px;
+      border-bottom: 1px solid #f1f5f9;
+      text-align: right;
+    }
+
+    .seg-mini-table th:first-child,
+    .seg-mini-table td:first-child { text-align: left; }
+
+    .seg-mini-table thead th {
+      background: var(--surface-soft);
+      color: var(--ink-secondary);
+      font-weight: 600;
+    }
+
+    @media (max-width: 1020px) {
+      .kpi-ribbon { grid-template-columns: repeat(2, 1fr); }
+      .kpi-cell { border-bottom: 1px solid #f1f5f9; }
+      .drawer-grid { grid-template-columns: repeat(2, 1fr); }
+      .charts-body, .bottom-cols { grid-template-columns: 1fr; }
+      .chart-pane + .chart-pane { border-left: none; border-top: 1px solid #f1f5f9; }
+    }
+
+    @media (max-width: 640px) {
+      .page { padding: 12px 12px 32px; }
+      .kpi-ribbon, .drawer-grid, .kv-grid { grid-template-columns: 1fr; }
+      .stock-filter-popover { max-width: calc(100vw - 28px); }
+      .accordion-teaser { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <!-- Compact Minimal Top Header -->
+    <header class="topbar">
+      <div class="topbar-left">
+        <div class="topbar-title-row">
+          <h1>A/H 生猪养殖头均估值看板</h1>
+        </div>
+        <div class="meta-line" id="metaStrip">
+          <span><span class="status-dot"></span>正在加载数据快照...</span>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <button type="button" class="btn" id="btnGlobalAudit">口径与溯源</button>
+        <button type="button" class="btn btn-primary" id="btnExportCsv">导出 CSV</button>
+      </div>
+    </header>
+
+    <!-- Streamlined Single-Row Control Bar -->
+    <section class="toolbar">
+      <div class="tb-group">
+        <div class="segmented" id="basisSwitch" role="group" aria-label="出栏量口径">
+          <button type="button" data-basis="ttm" class="active">TTM</button>
+          <button type="button" data-basis="ann26">26年化</button>
+          <button type="button" data-basis="fy25">25全年</button>
+          <button type="button" data-basis="p27_active" class="btn-proj-tab hidden" id="btnBasis27">27E</button>
+        </div>
+
+        <span class="tb-sep" aria-hidden="true"></span>
+
+        <div class="popover-wrap" id="stockFilterWrap">
+          <button type="button" class="chip-toggle" id="btnStockFilter" aria-expanded="false">
+            <span>选择股票</span>
+            <span class="chip-count" id="stockFilterCount">6/6</span>
+            <span style="font-size:10px;opacity:0.65;">▾</span>
+          </button>
+          <div class="stock-filter-popover hidden" id="stockFilterPopover">
+            <div class="sf-quick-bar">
+              <button type="button" class="sf-quick-btn" data-sf-action="all">全选</button>
+              <button type="button" class="sf-quick-btn" data-sf-action="a_only">仅A股</button>
+              <button type="button" class="sf-quick-btn" data-sf-action="h_only">仅H股</button>
+              <button type="button" class="sf-quick-btn" data-sf-action="no_merged">不含A+H合并</button>
+              <button type="button" class="sf-quick-btn" data-sf-action="clear">清空</button>
+            </div>
+            <div class="sf-list" id="stockFilterList"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="tb-group">
+        <div class="pill-group" role="group" aria-label="2027 测算独立开关">
+          <span class="pill-group-label">27测算</span>
+          <button type="button" class="pill-btn" id="btnToggle27Vol" aria-pressed="false">出栏</button>
+          <button type="button" class="pill-btn" id="btnToggle27Cost" aria-pressed="false">成本</button>
+          <button type="button" class="pill-btn" id="btnToggle27Pe" aria-pressed="false">利润/PE</button>
+          <button type="button" class="pill-btn pill-btn-subtle" id="btnToggle27All" title="一键全开或全关2027三个模块">全开</button>
+        </div>
+
+        <button type="button" class="chip-toggle" id="btnToggleCustom" aria-pressed="false" title="开启或隐藏表内自定相关列（自定27成本、27自定出栏、27头均市值(自定)）">
+          <span class="chip-dot"></span>
+          <span>表内自定</span>
+        </button>
+
+        <button type="button" class="chip-toggle on" id="btnToggleEv" aria-pressed="true" title="点击显示或隐藏 EV 与净负债相关列及图表">
+          <span class="chip-dot"></span>
+          <span>EV</span>
+        </button>
+
+        <button type="button" class="chip-toggle" id="btnToggleStrip" aria-expanded="false" title="设置生猪养殖业务对应市值的非猪业务剥离口径">
+          <span id="stripBtnLabel">市值: SOTP</span>
+          <span style="font-size:11px;opacity:0.65;">⚙</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- On-demand Slim Drawer: Non-hog Business Stripping -->
+    <section class="drawer hidden" id="hogStripPanel">
+      <div class="drawer-bar">
+        <div class="drawer-left">
+          <span class="drawer-title">生猪养殖市值剥离</span>
+          <div class="segmented">
+            <button type="button" class="active" data-hog-mode="sotp" id="btnHogModeSotp">SOTP 扣非猪业务</button>
+            <button type="button" data-hog-mode="rev_ratio" id="btnHogModeRatio">按生猪营收占比</button>
+            <button type="button" data-hog-mode="raw" id="btnHogModeRaw">不剥离（原总市值）</button>
+          </div>
+        </div>
+        <div class="drawer-right">
+          <button type="button" class="mini-btn" id="btnResetStrip">恢复默认</button>
+          <button type="button" class="mini-btn" id="btnCloseStrip">收起</button>
+        </div>
+      </div>
+      <div class="drawer-grid" id="stripInputsGrid"></div>
+    </section>
+
+    <!-- On-demand Slim Drawer: 2027 Projection Bar (Compact by default; company cards expandable) -->
+    <section class="drawer drawer-27 hidden" id="projPanel">
+      <div class="drawer-bar">
+        <div class="drawer-left">
+          <span class="drawer-title" id="projModeBadge">2027 参数</span>
+
+          <div class="segmented" id="projBaselineGroup">
+            <button type="button" data-preset="conservative" id="btnPresetCons" title="保守情景：2026年化出栏 + 维持2026现状成本(11.40/11.95/12.75/13.80) + 行业基准卖价 13.0 元/kg">保守</button>
+            <button type="button" class="active" data-preset="neutral" id="btnPresetNeutral" title="中性情景：中性预计出栏(7800/420/640/210) + 稳健降本(11.00/11.50/12.20/12.50) + 行业基准卖价 14.0 元/kg">中性</button>
+            <button type="button" data-preset="design" id="btnPresetDesign" title="上限情景：设计产能上限(8100/500/800/250) + 满产最优成本(10.50/11.00/11.80/12.00) + 行业基准卖价 16.0 元/kg">上限</button>
+          </div>
+
+          <div class="drawer-left hidden" id="projMacroBar">
+            <span class="macro-item">
+              <span>猪价</span>
+              <input type="range" min="10" max="20" step="0.1" value="14.0" class="price-slider" id="rngHogPrice27" aria-label="2027行业基准猪价滑块" />
+              <input type="number" min="8" max="30" step="0.1" value="14.0" class="mini-num-input" id="inpHogPrice27" aria-label="2027行业基准猪价" />
+              <span>元</span>
+            </span>
+            <div class="quick-price-group" id="quickPriceBtns">
+              <button type="button" class="qp-btn" data-price="13">13</button>
+              <button type="button" class="qp-btn active" data-price="14">14</button>
+              <button type="button" class="qp-btn" data-price="14.5">14.5</button>
+              <button type="button" class="qp-btn" data-price="15">15</button>
+              <button type="button" class="qp-btn" data-price="16">16</button>
+              <button type="button" class="qp-btn" data-price="17">17</button>
+            </div>
+            <span class="macro-item">
+              <span>体重</span>
+              <input type="number" min="90" max="150" step="1" value="120" class="mini-num-input" style="width:52px;" id="inpWeight27" aria-label="头均出栏体重" />
+              <span>kg</span>
+            </span>
+            <label class="inline-check" title="相对牧原的历史区域溢价：东瑞+2.0元、巨星+0.8元、牧原与中粮+0元">
+              <input type="checkbox" id="chkRegionalPremium" checked />
+              <span>区域溢价</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="drawer-right">
+          <button type="button" class="mini-btn" id="btnToggleCompCards">逐企微调 ▾</button>
+          <button type="button" class="mini-btn" id="btnReset2027">重置27假设</button>
+        </div>
+      </div>
+
+      <div class="drawer-grid hidden" id="projInputsGrid"></div>
+    </section>
+
+    <!-- Slim Unified KPI Ribbon -->
+    <section class="kpi-ribbon" id="kpiGrid"></section>
+
+    <!-- Primary Valuation Table (Front and Center, Above the Fold) -->
+    <section class="card">
+      <div class="card-head">
+        <div class="card-head-left">
+          <span class="card-title">头均估值与核心财务明细</span>
+          <span class="card-hint" id="tableContextHint">点击表头排序 · 点击任意行查看溯源</span>
+        </div>
+        <div class="card-head-right">
+          <button type="button" class="mini-btn hidden" id="btnResetSort">恢复默认排序</button>
+        </div>
+      </div>
+      <div class="table-scroll">
+        <table class="data-table" id="mainTable">
+          <thead>
+            <tr>
+              <th class="sortable" data-sort-key="name" title="点击切换排序">标的 / 代码<span class="sort-ind">⇅</span></th>
+              <th class="sortable" data-sort-key="stock_price" title="按折合人民币股价排序">最新价<span class="sort-ind">⇅</span></th>
+              <th class="sortable" data-sort-key="mkt_cap" title="全公司折合人民币总市值">总市值(亿)<span class="sort-ind">⇅</span></th>
+              <th class="sortable" data-sort-key="hog_cap" title="扣除非生猪业务后的生猪养殖对应市值">生猪市值(亿)<span class="sort-ind">⇅</span></th>
+              <th class="col-ev sortable" data-sort-key="net_debt">净负债(亿)<span class="sort-ind">⇅</span></th>
+              <th class="sortable" data-sort-key="debt_ratio">负债率<span class="sort-ind">⇅</span></th>
+              <th class="col-ev sortable" data-sort-key="ev">EV(亿)<span class="sort-ind">⇅</span></th>
+              <th class="sortable" data-sort-key="avg_price">11月均价<span class="sort-ind">⇅</span></th>
+              <th class="sortable" data-sort-key="cost_now">成本参考<span class="sort-ind">⇅</span></th>
+              <th class="th-proj col-27-cost sortable hidden" data-sort-key="cost27_est">预计27成本<span class="sort-ind">⇅</span></th>
+              <th class="th-proj col-27-cost col-custom sortable hidden" data-sort-key="cost27_custom">自定27成本<span class="sort-ind">⇅</span></th>
+              <th class="col-hist sortable" data-sort-key="hist_vol" id="thVol"><span class="th-label">TTM出栏(万)</span><span class="sort-ind">⇅</span></th>
+              <th class="col-hist sortable" data-sort-key="hist_mc" id="thMc"><span class="th-label">头均市值</span><span class="sort-ind">⇅</span></th>
+              <th class="col-hist col-ev sortable" data-sort-key="hist_ev" id="thEv"><span class="th-label">头均EV</span><span class="sort-ind">⇅</span></th>
+              <th class="th-proj col-27-vol sortable hidden" data-sort-key="vol27_est" id="thProjEstVol"><span class="th-label">27预计出栏</span><span class="sort-ind">⇅</span></th>
+              <th class="th-proj col-27-vol col-custom sortable hidden" data-sort-key="vol27_custom" id="thProjCustomVol"><span class="th-label">27自定出栏</span><span class="sort-ind">⇅</span></th>
+              <th class="th-proj col-27-vol sortable hidden" data-sort-key="mc27_est" id="thProjMcEst"><span class="th-label">27头均市值(预计)</span><span class="sort-ind">⇅</span></th>
+              <th class="th-proj col-27-vol col-custom sortable hidden" data-sort-key="mc27_custom" id="thProjMcCustom"><span class="th-label">27头均市值(自定)</span><span class="sort-ind">⇅</span></th>
+              <th class="th-proj col-27-vol col-ev sortable hidden" data-sort-key="ev27_custom" id="thProjEv"><span class="th-label">27头均EV</span><span class="sort-ind">⇅</span></th>
+              <th class="th-proj col-27-pe sortable hidden" data-sort-key="head_profit27" id="thProjHeadProfit"><span class="th-label">27头均盈利</span><span class="sort-ind">⇅</span></th>
+              <th class="th-proj col-27-pe sortable hidden" data-sort-key="profit27" id="thProjProfit"><span class="th-label">27利润(亿)</span><span class="sort-ind">⇅</span></th>
+              <th class="th-proj col-27-pe sortable hidden" data-sort-key="pe27" id="thProjPe"><span class="th-label">27E PE</span><span class="sort-ind">⇅</span></th>
+              <th class="th-proj col-27-pe col-ev sortable hidden" data-sort-key="ev_profit27" id="thProjEvProfit"><span class="th-label">EV/27利润</span><span class="sort-ind">⇅</span></th>
+              <th>溯源</th>
+            </tr>
+          </thead>
+          <tbody id="dataTableBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 2027 PE Sensitivity Matrix (Hidden when 27PE module is off) -->
+    <section class="card matrix-card hidden" id="peMatrixCard">
+      <div class="card-head">
+        <div class="card-head-left">
+          <span class="card-title">2027 猪价情景敏感性矩阵（13–17 元/kg）</span>
+          <span class="card-hint" id="peMatrixSubtitle"></span>
+        </div>
+        <div class="card-head-right">
+          <div class="segmented" id="matrixMetricSwitch">
+            <button type="button" data-metric="pe" class="active">27E PE</button>
+            <button type="button" data-metric="ev_profit" id="btnMatrixEvProfit">EV/27利润</button>
+            <button type="button" data-metric="profit">27利润(亿)</button>
+          </div>
+          <button type="button" class="mini-btn" id="btnCollapseMatrix">收起</button>
+        </div>
+      </div>
+      <div class="table-scroll" id="peMatrixBody"></div>
+    </section>
+
+    <!-- Collapsible Visual Charts Card -->
+    <section class="card">
+      <div class="card-head">
+        <div class="card-head-left">
+          <span class="card-title" id="chartsCardTitle">估值可视化对比</span>
+          <span class="card-hint" id="barChartSubtitle">点击柱体可打开溯源审计</span>
+        </div>
+        <div class="card-head-right">
+          <button type="button" class="mini-btn" id="btnToggleCharts">收起图表</button>
+        </div>
+      </div>
+      <div class="charts-body" id="chartsGrid">
+        <div class="chart-pane">
+          <div class="chart-pane-head">
+            <span class="chart-pane-title" id="barChartTitle">头均市值 vs 头均 EV（元 / 头）</span>
+            <div class="legend">
+              <span class="legend-item"><span class="legend-swatch" style="background:#1e3a5f;"></span>生猪头均市值</span>
+              <span class="legend-item" id="legendNetDebt"><span class="legend-swatch" style="background:#e59a24;"></span>头均净负债</span>
+            </div>
+          </div>
+          <div class="chart-wrap" id="evChartWrap"></div>
+        </div>
+
+        <div class="chart-pane" id="structureChartCard">
+          <div class="chart-pane-head">
+            <span class="chart-pane-title">EV 资本结构与杠杆</span>
+            <div class="legend">
+              <span class="legend-item"><span class="legend-swatch" style="background:#1e3a5f;"></span>生猪股权</span>
+              <span class="legend-item"><span class="legend-swatch" style="background:#e59a24;"></span>净负债</span>
+            </div>
+          </div>
+          <div class="chart-wrap" id="structureChartWrap"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Collapsible Insights & Methodology Accordion (Collapsed by default to keep page uncluttered) -->
+    <section class="card" id="notesCard">
+      <div class="accordion-head" id="btnToggleNotes" role="button" tabindex="0" aria-expanded="false">
+        <div class="accordion-left">
+          <span class="card-title">投研洞察与计算口径</span>
+          <span class="accordion-teaser" id="notesTeaser"></span>
+        </div>
+        <span class="mini-btn" id="notesToggleLabel">展开 ▾</span>
+      </div>
+      <div class="accordion-body hidden" id="notesBody">
+        <div class="bottom-cols">
+          <div>
+            <div class="sub-heading">动态投研洞察</div>
+            <ul class="insight-list" id="insightList"></ul>
+          </div>
+          <div>
+            <div class="sub-heading">核心公式与数据源</div>
+            <div class="formula-box">
+              <div><strong>生猪对应市值</strong> = <code>总市值 − 非猪业务估值（SOTP扣减，顶部可调）</code></div>
+              <div><strong>头均市值</strong> = <code>生猪对应市值(亿) ÷ 出栏(万头) × 10,000</code></div>
+              <div id="formulaEvRow"><strong>头均 EV</strong> = <code>(生猪对应市值 + 净有息负债) ÷ 出栏 × 10,000</code></div>
+              <div><strong>27E 纯养猪 PE</strong> = <code>生猪对应市值 ÷ 27E 纯养猪利润</code>（养猪免所得税）</div>
+            </div>
+            <div class="source-list" id="globalSourceSummary"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <footer class="footer">
+      仅供研究与交流，不构成投资建议 · 行情与公告口径以交易所正式披露为准
+    </footer>
+  </div>
+
+  <!-- Tooltip -->
+  <div class="tooltip" id="tooltip"></div>
+
+  <!-- Audit Modal -->
+  <div class="modal-backdrop" id="auditModalBackdrop" role="dialog" aria-modal="true">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="modalTitle">数据溯源审计</h3>
+        <button type="button" class="modal-close" id="btnCloseModal" aria-label="关闭">&times;</button>
+      </div>
+      <div class="modal-body" id="modalBody"></div>
+    </div>
+  </div>
+
+  <script src="./data.js"></script>
+  <script>
+    (function () {
+      const STORAGE_KEY = "hog_research_2027_custom_v1";
+      const COMP_LABELS = {
+        MUYUAN: "牧原股份",
+        JUXING: "巨星农牧",
+        COFCO: "中粮家佳康",
+        DONGRUI: "东瑞股份"
+      };
+      const REGIONAL_PREMIUM = {
+        MUYUAN: 0.0,
+        JUXING: 0.8,
+        COFCO: 0.0,
+        DONGRUI: 2.0
+      };
+      const DEFAULT_COST_2027_DESIGN = {
+        MUYUAN: 10.50,
+        JUXING: 11.00,
+        COFCO: 11.80,
+        DONGRUI: 12.00
+      };
+      const SCENARIO_PRICES_2027 = {
+        conservative: 13.0,
+        neutral: 14.0,
+        design: 16.0
+      };
+      const MATRIX_PRICES = [13, 14, 15, 16, 17];
+      const BASIS_META = {
+        ttm: { label: "TTM 滚动12个月", short: "TTM", desc: "25.12 + 26.1-11 累计" },
+        ann26: { label: "2026 年化出栏", short: "26年化", desc: "26.1-11 ÷ 11 × 12" },
+        fy25: { label: "2025 全年出栏", short: "25全年", desc: "2025 全年披露出栏" },
+        p27_active: { label: "2027 测算出栏", short: "27E", desc: "按当前 27自定出栏 动态计算" }
+      };
+
+      const state = {
+        snapshot: window.__HOG_SNAPSHOT__ || null,
+        basis: "ttm",
+        show27Vol: false,
+        show27Cost: false,
+        show27Pe: false,
+        showTableCustom: false,
+        show27Cards: false,
+        showEv: true,
+        hogCapMode: "sotp",
+        customNonHogVal: {},
+        showHogStripPanel: false,
+        volBaseline: "neutral",
+        projPreset: "neutral",
+        custom2027: {},
+        customCost2027: {},
+        hogPrice2027: 14.0,
+        weightKg2027: 120,
+        useRegionalPremium: true,
+        customPrice2027: {},
+        matrixMetric: "pe",
+        matrixCollapsed: false,
+        chartsCollapsed: false,
+        notesOpen: false,
+        selectedCodes: null,
+        stockFilterOpen: false,
+        tableSortKey: null,
+        tableSortDir: "asc"
+      };
+
+      const hasAny27Open = () => state.show27Vol || state.show27Cost || state.show27Pe;
+      const fmtInt = (n) => Math.round(Number(n)).toLocaleString("zh-CN");
+      const fmt2 = (n) => Number(n).toLocaleString("zh-CN", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      const fmtYi = (yuan) => (Number(yuan) / 1e8).toLocaleString("zh-CN", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " 亿元";
+
+      function escHtml(s) {
+        return String(s ?? "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      function inferCompKey(code) {
+        if (code.includes("2714")) return "MUYUAN";
+        if (code.includes("603477")) return "JUXING";
+        if (code.includes("01610")) return "COFCO";
+        return "DONGRUI";
+      }
+
+      function getAllCodes() {
+        return state.snapshot ? state.snapshot.calculated_results.map((r) => r["代码"]) : [];
+      }
+
+      function isCodeSelected(code) {
+        if (!state.selectedCodes) return true;
+        return state.selectedCodes.includes(code);
+      }
+
+      function getSelectedCompKeys() {
+        if (!state.snapshot) return Object.keys(COMP_LABELS);
+        const set = new Set();
+        state.snapshot.calculated_results.forEach((r) => {
+          if (isCodeSelected(r["代码"])) set.add(r["公司键"] || inferCompKey(r["代码"]));
+        });
+        return Object.keys(COMP_LABELS).filter((k) => set.has(k));
+      }
+
+      function cleanStockName(name) {
+        return String(name || "").replace(/\((?:A股|H股|A\+H合并参考)\)/g, "").trim();
+      }
+
+      function formatCompactPrice(raw) {
+        const s = String(raw || "");
+        if (s.includes(" / ")) {
+          const m = s.match(/([0-9.]+)\s*CNY\s*\/\s*H:([0-9.]+)/i);
+          if (m) return `${m[1]} / ${m[2]}`;
+        }
+        return s;
+      }
+
+      function normalizeScenario(k) {
+        if (k === "conservative" || k === "neutral" || k === "design") return k;
+        if (k === "est") return "neutral";
+        return "neutral";
+      }
+
+      function loadSaved2027() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return;
+          const parsed = JSON.parse(raw);
+          if (parsed && parsed.values && typeof parsed.values === "object") {
+            state.custom2027 = parsed.values;
+            state.projPreset = parsed.preset === "custom" ? "custom" : normalizeScenario(parsed.preset);
+            state.volBaseline = normalizeScenario(parsed.baseline || parsed.preset);
+          }
+          if (parsed && parsed.costs && typeof parsed.costs === "object") {
+            state.customCost2027 = Object.assign({}, state.customCost2027, parsed.costs);
+          }
+          if (parsed && Number.isFinite(Number(parsed.hogPrice2027)) && Number(parsed.hogPrice2027) > 0) {
+            state.hogPrice2027 = Number(parsed.hogPrice2027);
+          }
+          if (parsed && Number.isFinite(Number(parsed.weightKg2027)) && Number(parsed.weightKg2027) > 0) {
+            state.weightKg2027 = Number(parsed.weightKg2027);
+          }
+          if (parsed && typeof parsed.useRegionalPremium === "boolean") {
+            state.useRegionalPremium = parsed.useRegionalPremium;
+          }
+          if (parsed && parsed.customPrices && typeof parsed.customPrices === "object") {
+            state.customPrice2027 = parsed.customPrices;
+          }
+          if (parsed && ["sotp", "rev_ratio", "raw"].includes(parsed.hogCapMode)) {
+            state.hogCapMode = parsed.hogCapMode;
+          }
+          if (parsed && parsed.customNonHogVal && typeof parsed.customNonHogVal === "object") {
+            state.customNonHogVal = Object.assign({}, state.customNonHogVal, parsed.customNonHogVal);
+          }
+          if (parsed && Array.isArray(parsed.selectedCodes)) {
+            const valid = new Set(getAllCodes());
+            const filtered = parsed.selectedCodes.filter((c) => valid.has(c));
+            if (filtered.length > 0) state.selectedCodes = filtered;
+          }
+        } catch (e) {}
+      }
+
+      function save2027() {
+        try {
+          localStorage.setItem(
+            STORAGE_KEY,
+            JSON.stringify({
+              baseline: state.volBaseline,
+              preset: state.projPreset,
+              values: state.custom2027,
+              costs: state.customCost2027,
+              hogPrice2027: state.hogPrice2027,
+              weightKg2027: state.weightKg2027,
+              useRegionalPremium: state.useRegionalPremium,
+              customPrices: state.customPrice2027,
+              hogCapMode: state.hogCapMode,
+              customNonHogVal: state.customNonHogVal,
+              selectedCodes: state.selectedCodes
+            })
+          );
+        } catch (e) {}
+      }
+
+      function initDefaultNonHogVal() {
+        if (!state.snapshot) return;
+        const sd = state.snapshot.sales_data;
+        const next = {};
+        Object.keys(sd).forEach((k) => { next[k] = Number(sd[k].non_hog_val_yi ?? 0); });
+        state.customNonHogVal = next;
+      }
+
+      function getActiveNonHogBaseVal(compKey) {
+        const v = Number(state.customNonHogVal[compKey]);
+        if (Number.isFinite(v) && v >= 0) return v;
+        return Number(state.snapshot.sales_data[compKey].non_hog_val_yi ?? 0);
+      }
+
+      function getHogCapModeShortLabel() {
+        if (state.hogCapMode === "rev_ratio") return "营收占比";
+        if (state.hogCapMode === "raw") return "原总市值";
+        return "SOTP";
+      }
+
+      function computeHogMarketCap(r, compKey) {
+        const totalCap = r["折合人民币总市值(亿元)"];
+        const sd = state.snapshot.sales_data[compKey];
+        if (state.hogCapMode === "raw") {
+          return { deductYi: 0, hogCapYi: totalCap, ratioPct: 100.0 };
+        }
+        if (state.hogCapMode === "rev_ratio") {
+          const ratioPct = Number(sd.hog_rev_ratio_pct ?? 100);
+          const hogCapYi = Math.max(totalCap * ratioPct / 100.0, 0.1);
+          return { deductYi: Number((totalCap - hogCapYi).toFixed(2)), hogCapYi: Number(hogCapYi.toFixed(2)), ratioPct };
+        }
+        const baseNonHog = getActiveNonHogBaseVal(compKey);
+        let deductYi = baseNonHog;
+        if (compKey === "MUYUAN" && state.snapshot.quotes["002714.SZ"]) {
+          const myACapYi = state.snapshot.quotes["002714.SZ"].mkt_cap_orig / 1e8;
+          if (myACapYi > 0) deductYi = baseNonHog * (totalCap / myACapYi);
+        }
+        deductYi = Math.min(Number(deductYi.toFixed(2)), Math.max(0, totalCap - 0.1));
+        const hogCapYi = Number(Math.max(totalCap - deductYi, 0.1).toFixed(2));
+        const ratioPct = totalCap > 0 ? Number((hogCapYi / totalCap * 100.0).toFixed(2)) : 100.0;
+        return { deductYi, hogCapYi, ratioPct };
+      }
+
+      function getScenarioBasePrice(baseline) {
+        const key = normalizeScenario(baseline);
+        const fromSnap = state.snapshot && state.snapshot.scenario_2027_presets && state.snapshot.scenario_2027_presets[key];
+        if (fromSnap && Number.isFinite(Number(fromSnap.hog_price_cny_kg))) {
+          return Number(fromSnap.hog_price_cny_kg);
+        }
+        return SCENARIO_PRICES_2027[key];
+      }
+
+      function getCons2027Vol(compKey) {
+        const sd = state.snapshot.sales_data[compKey];
+        if (sd && Number.isFinite(Number(sd.cap_2027_cons))) return Number(sd.cap_2027_cons);
+        return Number(((sd.vol_2026_1_11 / 11.0) * 12.0).toFixed(2));
+      }
+
+      function getCons2027Cost(compKey) {
+        const sd = state.snapshot.sales_data[compKey];
+        if (sd && Number.isFinite(Number(sd.cost_2027_cons))) return Number(sd.cost_2027_cons);
+        return Number(sd.cost_mid_cny_kg ?? sd.cost_2027_est);
+      }
+
+      function getDesign2027Cost(compKey) {
+        const sd = state.snapshot.sales_data[compKey];
+        if (sd && Number.isFinite(Number(sd.cost_2027_design))) return Number(sd.cost_2027_design);
+        return DEFAULT_COST_2027_DESIGN[compKey] ?? Number(sd.cost_2027_est);
+      }
+
+      function getBaseline2027Cost(compKey, baselineOverride) {
+        const bl = normalizeScenario(baselineOverride || state.volBaseline);
+        const sd = state.snapshot.sales_data[compKey];
+        if (bl === "conservative") return getCons2027Cost(compKey);
+        if (bl === "design") return getDesign2027Cost(compKey);
+        return Number(sd.cost_2027_est);
+      }
+
+      function initDefaultCost2027(baselineOverride) {
+        if (!state.snapshot) return;
+        const sd = state.snapshot.sales_data;
+        const next = {};
+        Object.keys(sd).forEach((k) => { next[k] = getBaseline2027Cost(k, baselineOverride); });
+        state.customCost2027 = next;
+      }
+
+      function getBaseline2027Vol(compKey, baselineOverride) {
+        const bl = normalizeScenario(baselineOverride || state.volBaseline);
+        const sd = state.snapshot.sales_data[compKey];
+        if (bl === "conservative") return getCons2027Vol(compKey);
+        if (bl === "design") return Number(sd.cap_2027_design);
+        return Number(sd.cap_2027_est);
+      }
+
+      function initDefault2027(preset, resetAll = true, persist = true) {
+        if (!state.snapshot) return;
+        const sd = state.snapshot.sales_data;
+        const baseline = normalizeScenario(preset);
+        const nextVol = {};
+        Object.keys(sd).forEach((k) => {
+          nextVol[k] = getBaseline2027Vol(k, baseline);
+        });
+        state.volBaseline = baseline;
+        state.custom2027 = nextVol;
+        state.projPreset = baseline;
+        if (resetAll || Object.keys(state.customCost2027).length === 0) {
+          initDefaultCost2027(baseline);
+          state.hogPrice2027 = getScenarioBasePrice(baseline);
+          state.customPrice2027 = {};
+        }
+        if (persist) save2027();
+      }
+
+      function getActive2027Vol(compKey) {
+        const v = Number(state.custom2027[compKey]);
+        return (Number.isFinite(v) && v > 0) ? v : getBaseline2027Vol(compKey);
+      }
+
+      function getActive2027Cost(compKey) {
+        const c = Number(state.customCost2027[compKey]);
+        return (Number.isFinite(c) && c > 0) ? c : getBaseline2027Cost(compKey);
+      }
+
+      function getCompanyPremium(compKey) {
+        return state.useRegionalPremium ? (REGIONAL_PREMIUM[compKey] || 0) : 0;
+      }
+
+      function getActive2027Price(compKey) {
+        const custom = Number(state.customPrice2027[compKey]);
+        if (Number.isFinite(custom) && custom > 0) return custom;
+        return Number((state.hogPrice2027 + getCompanyPremium(compKey)).toFixed(2));
+      }
+
+      function calcProfitPe(mcYi, evYi, volWan, sellPrice, costKg, weightKg) {
+        const headProfit = (sellPrice - costKg) * weightKg;
+        const profitYi = (volWan * headProfit) / 10000.0;
+        const pe = profitYi > 0.001 ? mcYi / profitYi : null;
+        const evProfit = profitYi > 0.001 ? evYi / profitYi : null;
+        return { headProfit, profitYi, pe, evProfit };
+      }
+
+      function getPeBadgeClass(val) {
+        if (val === null || val === undefined) return "pe-loss";
+        if (val <= 6) return "pe-deep-low";
+        if (val <= 10) return "pe-low";
+        if (val <= 15) return "pe-mid";
+        return "pe-high";
+      }
+
+      function formatPeText(val) {
+        if (val === null || val === undefined) return "亏损";
+        return val > 999 ? ">999x" : `${val.toFixed(1)}x`;
+      }
+
+      function getBaselineLabel() {
+        if (state.volBaseline === "conservative") return "保守(26年化)";
+        if (state.volBaseline === "design") return "上限";
+        return "中性";
+      }
+
+      function getProjModeLabel() {
+        if (!state.showTableCustom) {
+          if (state.volBaseline === "conservative") return "27保守(26年化)";
+          if (state.volBaseline === "design") return "27上限";
+          return "27中性";
+        }
+        if (state.projPreset === "custom") return "27自定出栏";
+        if (state.projPreset === "conservative") return "27保守(26年化)";
+        if (state.projPreset === "design") return "27上限";
+        return "27中性";
+      }
+
+      function enrichRow(r) {
+        const compKey = r["公司键"] || inferCompKey(r["代码"]);
+        const baseVol27 = getBaseline2027Vol(compKey);
+        const vol27 = getActive2027Vol(compKey);
+        const baseCost27 = getBaseline2027Cost(compKey);
+        const cost27Custom = getActive2027Cost(compKey);
+        const price27 = getActive2027Price(compKey);
+
+        const capInfo = computeHogMarketCap(r, compKey);
+        const hogCapYi = capInfo.hogCapYi;
+        const netDebtYi = r["净有息负债(亿元)"];
+        const hogEvYi = Number((hogCapYi + netDebtYi).toFixed(2));
+
+        const volTtm = r["TTM滚动12月出栏(万头)"];
+        const volAnn26 = r["2026年化出栏(万头)"];
+        const volFy25 = r["2025全年出栏(万头)"];
+
+        const mcTtm = volTtm > 0 ? Math.round((hogCapYi / volTtm) * 10000) : 0;
+        const evTtm = volTtm > 0 ? Math.round((hogEvYi / volTtm) * 10000) : 0;
+        const mcAnn26 = volAnn26 > 0 ? Math.round((hogCapYi / volAnn26) * 10000) : 0;
+        const evAnn26 = volAnn26 > 0 ? Math.round((hogEvYi / volAnn26) * 10000) : 0;
+        const mcFy25 = volFy25 > 0 ? Math.round((hogCapYi / volFy25) * 10000) : 0;
+        const evFy25 = volFy25 > 0 ? Math.round((hogEvYi / volFy25) * 10000) : 0;
+
+        const mc27Est = baseVol27 > 0 ? Math.round((hogCapYi / baseVol27) * 10000) : 0;
+        const ev27Est = baseVol27 > 0 ? Math.round((hogEvYi / baseVol27) * 10000) : 0;
+        const mc27 = vol27 > 0 ? Math.round((hogCapYi / vol27) * 10000) : 0;
+        const ev27 = vol27 > 0 ? Math.round((hogEvYi / vol27) * 10000) : 0;
+
+        const effVol27 = state.showTableCustom ? vol27 : baseVol27;
+        const effCost27 = state.showTableCustom ? cost27Custom : baseCost27;
+        const effMc27 = state.showTableCustom ? mc27 : mc27Est;
+        const effEv27 = state.showTableCustom ? ev27 : ev27Est;
+        const p27 = calcProfitPe(hogCapYi, hogEvYi, effVol27, price27, effCost27, state.weightKg2027);
+
+        let priceCny = 0;
+        const q = state.snapshot.quotes[r["代码"]];
+        if (q) {
+          priceCny = q.currency === "HKD" ? q.price * state.snapshot.fx.rate_used : q.price;
+        } else if (state.snapshot.quotes["002714.SZ"]) {
+          priceCny = state.snapshot.quotes["002714.SZ"].price;
+        }
+
+        return Object.assign({}, r, {
+          _compKey: compKey,
+          _nonHogDeductYi: capInfo.deductYi,
+          _hogCapYi: hogCapYi,
+          _hogCapRatioPct: capInfo.ratioPct,
+          _hogEvYi: hogEvYi,
+          _mcTtm: mcTtm, _evTtm: evTtm,
+          _mcAnn26: mcAnn26, _evAnn26: evAnn26,
+          _mcFy25: mcFy25, _evFy25: evFy25,
+          _baseVol27: baseVol27, _vol27: vol27,
+          _mc27Est: mc27Est, _ev27Est: ev27Est,
+          _mc27: mc27, _ev27: ev27,
+          _effVol27: effVol27, _effCost27: effCost27,
+          _effMc27: effMc27, _effEv27: effEv27,
+          _baseCost27: baseCost27, _cost27Custom: cost27Custom, _price27: price27,
+          _headProfit27: p27.headProfit, _profit27: p27.profitYi,
+          _pe27: p27.pe, _evProfit27: p27.evProfit,
+          _priceCny: priceCny
+        });
+      }
+
+      function getBasisMetrics(er, basis) {
+        if (basis === "ttm") return { vol: er["TTM滚动12月出栏(万头)"], mc: er._mcTtm, ev: er._evTtm };
+        if (basis === "ann26") return { vol: er["2026年化出栏(万头)"], mc: er._mcAnn26, ev: er._evAnn26 };
+        if (basis === "fy25") return { vol: er["2025全年出栏(万头)"], mc: er._mcFy25, ev: er._evFy25 };
+        return { vol: er._effVol27, mc: er._effMc27, ev: er._effEv27 };
+      }
+
+      const ASC_DEFAULT_SORT_KEYS = new Set([
+        "name", "debt_ratio", "net_debt", "cost_now", "cost27_est", "cost27_custom",
+        "hist_mc", "hist_ev", "mc27_est", "mc27_custom", "ev27_custom", "pe27", "ev_profit27"
+      ]);
+
+      function getSortValue(r, key) {
+        const histBasis = state.basis === "p27_active" ? "ttm" : state.basis;
+        const histM = getBasisMetrics(r, histBasis);
+        switch (key) {
+          case "name": return r["简称"] || "";
+          case "stock_price": return r._priceCny || 0;
+          case "mkt_cap": return r["折合人民币总市值(亿元)"] || 0;
+          case "hog_cap": return r._hogCapYi || 0;
+          case "net_debt": return r["净有息负债(亿元)"] || 0;
+          case "debt_ratio": return r["资产负债率(%)"] || 0;
+          case "ev": return r._hogEvYi || 0;
+          case "avg_price": return r["2026年11月销售均价(元/kg)"] || 0;
+          case "cost_now": return r["当前完全成本中枢(元/kg)"] ?? 999;
+          case "cost27_est": return r._baseCost27 || 999;
+          case "cost27_custom": return r._cost27Custom || 999;
+          case "hist_vol": return histM.vol || 0;
+          case "hist_mc": return histM.mc || 0;
+          case "hist_ev": return histM.ev || 0;
+          case "vol27_est": return r._baseVol27 || 0;
+          case "vol27_custom": return r._vol27 || 0;
+          case "mc27_est": return r._mc27Est || 0;
+          case "mc27_custom": return r._mc27 || 0;
+          case "ev27_custom": return r._effEv27 || 0;
+          case "head_profit27": return r._headProfit27;
+          case "profit27": return r._profit27;
+          case "pe27": return r._pe27;
+          case "ev_profit27": return r._evProfit27;
+          default: return 0;
+        }
+      }
+
+      function getFilteredRows() {
+        if (!state.snapshot) return [];
+        const rows = state.snapshot.calculated_results
+          .filter((r) => isCodeSelected(r["代码"]))
+          .map(enrichRow);
+        if (state.tableSortKey) {
+          const k = state.tableSortKey;
+          const mult = state.tableSortDir === "asc" ? 1 : -1;
+          rows.sort((a, b) => {
+            const va = getSortValue(a, k);
+            const vb = getSortValue(b, k);
+            if (k === "pe27" || k === "ev_profit27") {
+              if (va === null && vb === null) return 0;
+              if (va === null) return 1;
+              if (vb === null) return -1;
+            }
+            if (typeof va === "string" || typeof vb === "string") {
+              return String(va).localeCompare(String(vb), "zh-CN") * mult;
+            }
+            return (va - vb) * mult;
+          });
+        }
+        return rows;
+      }
+
+      function getMarketBadge(mkt) {
+        if (mkt === "A股") return '<span class="mkt-tag mkt-a">A</span>';
+        if (mkt === "H股") return '<span class="mkt-tag mkt-h">H</span>';
+        return '<span class="mkt-tag mkt-ah">A+H</span>';
+      }
+
+      function formatVolDiffText(customVol, baseVol) {
+        const diff = customVol - baseVol;
+        if (Math.abs(diff) < 0.05) return { text: "同基准", cls: "cell-sub table-vol-diff" };
+        const sign = diff > 0 ? "+" : "";
+        return { text: `${sign}${Number(diff.toFixed(1))}`, cls: `cell-sub table-vol-diff ${diff > 0 ? "txt-pos" : ""}` };
+      }
+
+      function updateTableProfitCells(compKeyFilter) {
+        const freshRows = getFilteredRows();
+        freshRows.forEach((r) => {
+          if (compKeyFilter && r._compKey !== compKeyFilter) return;
+          const tr = document.querySelector(`#dataTableBody tr[data-code="${CSS.escape(r["代码"])}"]`);
+          if (!tr) return;
+          const mcCell = tr.querySelector(".cell-mc27");
+          const evCell = tr.querySelector(".cell-ev27");
+          if (mcCell) mcCell.textContent = fmtInt(r._mc27);
+          if (evCell) {
+            evCell.textContent = fmtInt(r._effEv27);
+            evCell.title = state.showTableCustom ? `按27自定出栏(${r._vol27}万头)` : `按27预计出栏(${r._baseVol27}万头)`;
+          }
+
+          const hpCell = tr.querySelector(".cell-head-profit27");
+          if (hpCell) {
+            hpCell.textContent = `${r._headProfit27 >= 0 ? "+" : ""}${fmtInt(r._headProfit27)}`;
+            hpCell.className = `num td-proj col-27-pe cell-head-profit27 ${r._headProfit27 >= 0 ? "txt-pos" : "txt-neg"} ${state.show27Pe ? "" : "hidden"}`;
+            hpCell.title = `(27卖价 ${r._price27.toFixed(2)} − ${state.showTableCustom ? "自定" : "预计"}成本 ${r._effCost27.toFixed(2)}) × ${state.weightKg2027}kg`;
+          }
+          const prCell = tr.querySelector(".cell-profit27");
+          if (prCell) {
+            prCell.textContent = `${r._profit27 >= 0 ? "+" : ""}${fmt2(r._profit27)}`;
+            prCell.className = `num td-proj col-27-pe cell-profit27 ${r._profit27 >= 0 ? "txt-pos" : "txt-neg"} ${state.show27Pe ? "" : "hidden"}`;
+          }
+          const peSpan = tr.querySelector(".cell-pe27");
+          if (peSpan) {
+            peSpan.textContent = formatPeText(r._pe27);
+            peSpan.className = `pe-pill cell-pe27 ${getPeBadgeClass(r._pe27)}`;
+          }
+          const evpSpan = tr.querySelector(".cell-ev-profit27");
+          if (evpSpan) {
+            evpSpan.textContent = formatPeText(r._evProfit27);
+            evpSpan.className = `pe-pill cell-ev-profit27 ${getPeBadgeClass(r._evProfit27)}`;
+          }
+        });
+        renderPeMatrix(freshRows);
+      }
+
+      function syncPresetButtonsState() {
+        const isCons = state.volBaseline === "conservative" && state.projPreset === "conservative";
+        const isNeu = state.volBaseline === "neutral" && state.projPreset === "neutral";
+        const isDesign = state.volBaseline === "design" && state.projPreset === "design";
+        const btnCons = document.getElementById("btnPresetCons");
+        const btnNeu = document.getElementById("btnPresetNeutral");
+        const btnDes = document.getElementById("btnPresetDesign");
+        if (btnCons) btnCons.classList.toggle("active", isCons);
+        if (btnNeu) btnNeu.classList.toggle("active", isNeu);
+        if (btnDes) btnDes.classList.toggle("active", isDesign);
+      }
+
+      function checkMatchesCurrentScenario() {
+        const basePrice = getScenarioBasePrice(state.volBaseline);
+        const priceOk = Math.abs(state.hogPrice2027 - basePrice) < 0.01 && Object.keys(state.customPrice2027).length === 0;
+        const volOk = Object.keys(COMP_LABELS).every((k) => Math.abs(getActive2027Vol(k) - getBaseline2027Vol(k)) < 0.05);
+        const costOk = Object.keys(COMP_LABELS).every((k) => Math.abs(getActive2027Cost(k) - getBaseline2027Cost(k)) < 0.005);
+        state.projPreset = (priceOk && volOk && costOk) ? state.volBaseline : "custom";
+        syncPresetButtonsState();
+      }
+
+      function syncCustomVolInputs(compKey, val, sourceEl) {
+        const wasCustomOff = !state.showTableCustom;
+        state.showTableCustom = true;
+        state.custom2027[compKey] = val;
+        checkMatchesCurrentScenario();
+        save2027();
+        if (wasCustomOff) syncTableProjColumnVisibility();
+
+        document.querySelectorAll(`.table-vol-input[data-comp="${compKey}"], .proj-cap-input[data-comp="${compKey}"]`).forEach((el) => {
+          if (el !== sourceEl) el.value = val;
+        });
+
+        const compCardBadge = document.querySelector(`.comp-mini-card[data-comp="${compKey}"] .comp-mini-tag`);
+        const baseVol = getBaseline2027Vol(compKey);
+        if (compCardBadge) {
+          compCardBadge.textContent = Math.abs(val - baseVol) < 0.05 ? getBaselineLabel() : "已自定义";
+        }
+
+        const diffInfo = formatVolDiffText(val, baseVol);
+        document.querySelectorAll(`.table-vol-diff[data-comp="${compKey}"]`).forEach((el) => {
+          el.textContent = diffInfo.text;
+          el.className = diffInfo.cls;
+        });
+
+        const freshRows = getFilteredRows();
+        updateTableProfitCells(compKey);
+        renderKpis();
+        if (!state.chartsCollapsed) renderEvBarChart(freshRows);
+        renderInsights();
+      }
+
+      function syncCustomCostInputs(compKey, val, sourceEl) {
+        const wasCustomOff = !state.showTableCustom;
+        state.showTableCustom = true;
+        state.customCost2027[compKey] = val;
+        checkMatchesCurrentScenario();
+        save2027();
+        if (wasCustomOff) syncTableProjColumnVisibility();
+        document.querySelectorAll(`.table-cost-input[data-comp="${compKey}"], .proj-cost-input[data-comp="${compKey}"]`).forEach((el) => {
+          if (el !== sourceEl) el.value = val;
+        });
+        const baseCost = getBaseline2027Cost(compKey);
+        const diff = val - baseCost;
+        document.querySelectorAll(`.table-cost-diff[data-comp="${compKey}"]`).forEach((el) => {
+          if (Math.abs(diff) < 0.005) {
+            el.textContent = "同预计";
+            el.className = "cell-sub table-cost-diff";
+          } else {
+            el.textContent = `${diff > 0 ? "+" : ""}${diff.toFixed(2)}`;
+            el.className = `cell-sub table-cost-diff ${diff < 0 ? "txt-pos" : ""}`;
+          }
+        });
+        updateTableProfitCells(compKey);
+      }
+
+      function syncCustomPriceInput(compKey, val) {
+        state.customPrice2027[compKey] = val;
+        checkMatchesCurrentScenario();
+        save2027();
+        updateTableProfitCells(compKey);
+      }
+
+      function syncMacroPriceControls() {
+        const rng = document.getElementById("rngHogPrice27");
+        const inp = document.getElementById("inpHogPrice27");
+        const wInp = document.getElementById("inpWeight27");
+        const chkPrem = document.getElementById("chkRegionalPremium");
+        if (rng) rng.value = Math.min(20, Math.max(10, state.hogPrice2027));
+        if (inp) inp.value = state.hogPrice2027;
+        if (wInp) wInp.value = state.weightKg2027;
+        if (chkPrem) chkPrem.checked = state.useRegionalPremium;
+        document.querySelectorAll("#quickPriceBtns .qp-btn").forEach((b) => {
+          b.classList.toggle("active", Math.abs(parseFloat(b.dataset.price) - state.hogPrice2027) < 0.01);
+        });
+        document.querySelectorAll(".proj-price-input").forEach((el) => {
+          el.value = getActive2027Price(el.dataset.comp).toFixed(2);
+        });
+      }
+
+      function renderMeta() {
+        const snap = state.snapshot;
+        const fx = snap.fx;
+        const quoteTimes = Object.values(snap.quotes).map((q) => q.quote_time).sort();
+        const latestQuoteDate = quoteTimes.length ? quoteTimes[quoteTimes.length - 1].slice(0, 10) : "-";
+        document.getElementById("metaStrip").innerHTML = `
+          <span><span class="status-dot"></span>收盘 <strong>${escHtml(latestQuoteDate)}</strong></span>
+          <span>汇率 <strong class="num">1 HKD = ${fx.rate_used.toFixed(4)} CNY</strong></span>
+          <span>财报 <strong>26Q3 / 中粮26H1</strong></span>
+          <span>月报 <strong>2026年11月</strong></span>
+        `;
+      }
+
+      function renderStockFilter() {
+        if (!state.snapshot) return;
+        const all = state.snapshot.calculated_results;
+        const selectedCount = all.filter((r) => isCodeSelected(r["代码"])).length;
+        document.getElementById("stockFilterCount").textContent = `${selectedCount}/${all.length}`;
+        const btn = document.getElementById("btnStockFilter");
+        const pop = document.getElementById("stockFilterPopover");
+        btn.classList.toggle("open", state.stockFilterOpen);
+        btn.setAttribute("aria-expanded", String(state.stockFilterOpen));
+        pop.classList.toggle("hidden", !state.stockFilterOpen);
+
+        const list = document.getElementById("stockFilterList");
+        list.innerHTML = all.map((r) => {
+          const code = r["代码"];
+          const checked = isCodeSelected(code) ? "checked" : "";
+          return `
+            <label class="sf-item">
+              <span class="sf-item-left">
+                <input type="checkbox" class="sf-chk" value="${escHtml(code)}" ${checked} />
+                ${getMarketBadge(r["市场"])}
+                <span>${escHtml(cleanStockName(r["简称"]))}</span>
+              </span>
+              <span class="sf-code">${escHtml(code.replace("002714.SZ+02714.HK", "A+H合并"))}</span>
+            </label>
+          `;
+        }).join("");
+
+        list.querySelectorAll(".sf-chk").forEach((chk) => {
+          chk.addEventListener("change", () => {
+            const checkedCodes = [...list.querySelectorAll(".sf-chk:checked")].map((c) => c.value);
+            state.selectedCodes = checkedCodes.length === all.length ? null : checkedCodes;
+            save2027();
+            document.getElementById("stockFilterCount").textContent = `${checkedCodes.length}/${all.length}`;
+            renderHogStripPanel();
+            render2027Workbench();
+            renderDataViewsOnly();
+          });
+        });
+      }
+
+      function renderHogStripPanel() {
+        const panel = document.getElementById("hogStripPanel");
+        const btn = document.getElementById("btnToggleStrip");
+        document.getElementById("stripBtnLabel").textContent = `市值: ${getHogCapModeShortLabel()}`;
+        panel.classList.toggle("hidden", !state.showHogStripPanel);
+        btn.classList.toggle("open", state.showHogStripPanel);
+        btn.setAttribute("aria-expanded", String(state.showHogStripPanel));
+
+        if (!state.showHogStripPanel) return;
+
+        document.getElementById("btnHogModeSotp").classList.toggle("active", state.hogCapMode === "sotp");
+        document.getElementById("btnHogModeRatio").classList.toggle("active", state.hogCapMode === "rev_ratio");
+        document.getElementById("btnHogModeRaw").classList.toggle("active", state.hogCapMode === "raw");
+
+        const sd = state.snapshot.sales_data;
+        const grid = document.getElementById("stripInputsGrid");
+        const isSotp = state.hogCapMode === "sotp";
+        const activeCompKeys = getSelectedCompKeys();
+        grid.innerHTML = (activeCompKeys.length ? activeCompKeys : Object.keys(COMP_LABELS)).map((k) => {
+          const info = sd[k];
+          const val = getActiveNonHogBaseVal(k);
+          const ratio = Number(info.hog_rev_ratio_pct ?? 100);
+          return `
+            <div class="comp-mini-card">
+              <div class="comp-mini-top">
+                <span class="comp-mini-name">${COMP_LABELS[k]}</span>
+                <span class="comp-mini-tag">生猪营收 ${ratio.toFixed(0)}%</span>
+              </div>
+              <div class="comp-input-row">
+                <span class="comp-field-label">扣非估值</span>
+                <input type="number" step="0.5" min="0" class="comp-input strip-val-input" data-comp="${k}" value="${val}" ${isSotp ? "" : "disabled"} aria-label="${COMP_LABELS[k]} 扣除非猪业务估值" />
+                <span class="comp-unit">亿</span>
+              </div>
+              <div class="comp-note">${escHtml(info.non_hog_note || info.purity_note)}</div>
+            </div>
+          `;
+        }).join("");
+
+        grid.querySelectorAll(".strip-val-input").forEach((inp) => {
+          inp.addEventListener("input", (e) => {
+            const k = e.target.dataset.comp;
+            const num = parseFloat(e.target.value);
+            if (Number.isFinite(num) && num >= 0) {
+              state.customNonHogVal[k] = num;
+              state.hogCapMode = "sotp";
+              save2027();
+              document.getElementById("stripBtnLabel").textContent = `市值: ${getHogCapModeShortLabel()}`;
+              renderDataViewsOnly();
+            }
+          });
+        });
+      }
+
+      function syncTableProjColumnVisibility() {
+        const mainTable = document.getElementById("mainTable");
+        const is27Basis = state.basis === "p27_active";
+        const showHistCols = !is27Basis;
+        const showEv = state.showEv;
+        const showCustom = state.showTableCustom;
+
+        const btnCustom = document.getElementById("btnToggleCustom");
+        if (btnCustom) {
+          btnCustom.classList.toggle("on-27", showCustom);
+          btnCustom.setAttribute("aria-pressed", String(showCustom));
+        }
+        const thProjEv = document.getElementById("thProjEv");
+        if (thProjEv) {
+          thProjEv.title = showCustom ? "按27自定出栏实时计算" : "按27预计出栏基准计算";
+        }
+
+        const extraColsCount =
+          (state.show27Cost ? (showCustom ? 2 : 1) : 0) +
+          (state.show27Vol ? ((showCustom ? 4 : 2) + (showEv ? 1 : 0)) : 0) +
+          (state.show27Pe ? (showEv ? 4 : 3) : 0) -
+          (is27Basis ? (showEv ? 3 : 2) : 0);
+
+        mainTable.classList.toggle("has-proj-27", extraColsCount > 0 && extraColsCount <= 4);
+        mainTable.classList.toggle("has-proj-full", extraColsCount > 4);
+
+        document.querySelectorAll(".col-hist").forEach((el) => {
+          el.classList.toggle("hidden", !showHistCols || (!showEv && el.classList.contains("col-ev")));
+        });
+        document.querySelectorAll(".col-27-cost").forEach((el) => {
+          const hide = !state.show27Cost || (!showCustom && el.classList.contains("col-custom"));
+          el.classList.toggle("hidden", hide);
+        });
+        document.querySelectorAll(".col-27-vol").forEach((el) => {
+          const hide = !state.show27Vol || (!showEv && el.classList.contains("col-ev")) || (!showCustom && el.classList.contains("col-custom"));
+          el.classList.toggle("hidden", hide);
+        });
+        document.querySelectorAll(".col-27-pe").forEach((el) => {
+          el.classList.toggle("hidden", !state.show27Pe || (!showEv && el.classList.contains("col-ev")));
+        });
+        document.querySelectorAll(".col-ev:not(.col-hist):not(.col-27-vol):not(.col-27-pe)").forEach((el) => {
+          el.classList.toggle("hidden", !showEv);
+        });
+      }
+
+      function syncEvUiVisibility() {
+        const showEv = state.showEv;
+        const btnEv = document.getElementById("btnToggleEv");
+        btnEv.classList.toggle("on", showEv);
+        btnEv.setAttribute("aria-pressed", String(showEv));
+
+        document.getElementById("chartsGrid").classList.toggle("single-col", !showEv);
+        document.getElementById("structureChartCard").classList.toggle("hidden", !showEv);
+        document.getElementById("legendNetDebt").classList.toggle("hidden", !showEv);
+        document.getElementById("formulaEvRow").classList.toggle("hidden", !showEv);
+        document.getElementById("barChartTitle").textContent = showEv
+          ? "头均市值 vs 头均 EV（元 / 头）"
+          : "生猪头均市值对比（元 / 头）";
+
+        if (!showEv && ["net_debt", "ev", "hist_ev", "ev27_custom", "ev_profit27"].includes(state.tableSortKey)) {
+          state.tableSortKey = null;
+        }
+        const btnEvMatrix = document.getElementById("btnMatrixEvProfit");
+        if (btnEvMatrix) btnEvMatrix.classList.toggle("hidden", !showEv);
+        if (!showEv && state.matrixMetric === "ev_profit") {
+          state.matrixMetric = "pe";
+          document.querySelectorAll("#matrixMetricSwitch button").forEach((b) => {
+            b.classList.toggle("active", b.dataset.metric === "pe");
+          });
+        }
+      }
+
+      function render2027Workbench() {
+        const panel = document.getElementById("projPanel");
+        const basis27Btn = document.getElementById("btnBasis27");
+        const anyOpen = hasAny27Open();
+        const allOpen = state.show27Vol && state.show27Cost && state.show27Pe;
+
+        const btnVol = document.getElementById("btnToggle27Vol");
+        const btnCost = document.getElementById("btnToggle27Cost");
+        const btnPe = document.getElementById("btnToggle27Pe");
+        const btnAll = document.getElementById("btnToggle27All");
+
+        btnVol.classList.toggle("active", state.show27Vol);
+        btnVol.setAttribute("aria-pressed", String(state.show27Vol));
+        btnCost.classList.toggle("active", state.show27Cost);
+        btnCost.setAttribute("aria-pressed", String(state.show27Cost));
+        btnPe.classList.toggle("active", state.show27Pe);
+        btnPe.setAttribute("aria-pressed", String(state.show27Pe));
+        btnAll.textContent = allOpen ? "全关" : "全开";
+
+        panel.classList.toggle("hidden", !anyOpen);
+        document.getElementById("peMatrixCard").classList.toggle("hidden", !state.show27Pe);
+        basis27Btn.classList.toggle("hidden", !state.show27Vol);
+        syncTableProjColumnVisibility();
+
+        if (!anyOpen) return;
+
+        document.getElementById("projMacroBar").classList.toggle("hidden", !state.show27Pe);
+        syncPresetButtonsState();
+
+        const btnCards = document.getElementById("btnToggleCompCards");
+        const grid = document.getElementById("projInputsGrid");
+        btnCards.textContent = state.show27Cards ? "收起逐企 ▴" : "逐企微调 ▾";
+        btnCards.classList.toggle("active", state.show27Cards);
+        grid.classList.toggle("hidden", !state.show27Cards);
+
+        syncMacroPriceControls();
+
+        if (!state.show27Cards) return;
+
+        const sd = state.snapshot.sales_data;
+        const activeCompKeys = getSelectedCompKeys();
+        grid.innerHTML = (activeCompKeys.length ? activeCompKeys : Object.keys(COMP_LABELS)).map((k) => {
+          const info = sd[k];
+          const baseVol = getBaseline2027Vol(k);
+          const val = getActive2027Vol(k);
+          const costVal = getActive2027Cost(k);
+          const priceVal = getActive2027Price(k);
+          const tag = Math.abs(val - baseVol) < 0.05 ? getBaselineLabel() : "已自定义";
+          const volRow = state.show27Vol ? `
+            <div class="comp-input-row">
+              <span class="comp-field-label">27自定出栏</span>
+              <input type="number" step="10" min="1" class="comp-input proj-cap-input" data-comp="${k}" value="${val}" aria-label="${COMP_LABELS[k]} 27自定出栏" />
+              <span class="comp-unit">万头</span>
+            </div>` : "";
+          const costRow = state.show27Cost ? `
+            <div class="comp-input-row">
+              <span class="comp-field-label">自定27成本</span>
+              <input type="number" step="0.1" min="5" max="30" class="comp-input proj-cost-input" data-comp="${k}" value="${costVal.toFixed(2)}" aria-label="${COMP_LABELS[k]} 自定27成本" />
+              <span class="comp-unit">元</span>
+            </div>` : "";
+          const priceRow = state.show27Pe ? `
+            <div class="comp-input-row">
+              <span class="comp-field-label">27卖价</span>
+              <input type="number" step="0.1" min="8" max="30" class="comp-input proj-price-input" data-comp="${k}" value="${priceVal.toFixed(2)}" aria-label="${COMP_LABELS[k]} 27卖价" />
+              <span class="comp-unit">元</span>
+            </div>` : "";
+          return `
+            <div class="comp-mini-card" data-comp="${k}">
+              <div class="comp-mini-top">
+                <span class="comp-mini-name">${COMP_LABELS[k]}</span>
+                <span class="comp-mini-tag">${tag}</span>
+              </div>
+              ${volRow}${costRow}${priceRow}
+              <div class="comp-note">保/中/上：出栏 ${getCons2027Vol(k)}/${info.cap_2027_est}/${info.cap_2027_design}万 · 成本 ${getCons2027Cost(k).toFixed(2)}/${Number(info.cost_2027_est).toFixed(2)}/${getDesign2027Cost(k).toFixed(2)}</div>
+            </div>
+          `;
+        }).join("");
+
+        grid.querySelectorAll(".proj-cap-input").forEach((inp) => {
+          inp.addEventListener("input", (e) => {
+            const num = parseFloat(e.target.value);
+            if (Number.isFinite(num) && num > 0) syncCustomVolInputs(e.target.dataset.comp, num, e.target);
+          });
+        });
+        grid.querySelectorAll(".proj-cost-input").forEach((inp) => {
+          inp.addEventListener("input", (e) => {
+            const num = parseFloat(e.target.value);
+            if (Number.isFinite(num) && num > 0) syncCustomCostInputs(e.target.dataset.comp, num, e.target);
+          });
+        });
+        grid.querySelectorAll(".proj-price-input").forEach((inp) => {
+          inp.addEventListener("input", (e) => {
+            const num = parseFloat(e.target.value);
+            if (Number.isFinite(num) && num > 0) syncCustomPriceInput(e.target.dataset.comp, num);
+          });
+        });
+      }
+
+      function renderKpis() {
+        const meta = BASIS_META[state.basis];
+        const shortTag = state.basis === "p27_active" ? getProjModeLabel() : meta.short;
+        const selectedRows = getFilteredRows();
+        const kpiEl = document.getElementById("kpiGrid");
+        if (!selectedRows.length) {
+          kpiEl.innerHTML = `<div class="kpi-cell" style="grid-column:1/-1;text-align:center;color:var(--ink-muted);">未勾选股票，请在上方“选择股票”中至少勾选 1 个标的</div>`;
+          return;
+        }
+        const standaloneOnly = selectedRows.filter((r) => r["市场"] !== "A+H合并");
+        const pool = standaloneOnly.length ? standaloneOnly : selectedRows;
+
+        const minEvRow = pool.reduce((a, b) => getBasisMetrics(a, state.basis).ev < getBasisMetrics(b, state.basis).ev ? a : b);
+        const minMcRow = pool.reduce((a, b) => getBasisMetrics(a, state.basis).mc < getBasisMetrics(b, state.basis).mc ? a : b);
+        const maxMcRow = pool.reduce((a, b) => getBasisMetrics(a, state.basis).mc > getBasisMetrics(b, state.basis).mc ? a : b);
+        const maxPriceRow = pool.reduce((a, b) => (a["2026年11月销售均价(元/kg)"] || 0) > (b["2026年11月销售均价(元/kg)"] || 0) ? a : b);
+        const minPriceRow = pool.reduce((a, b) => (a["2026年11月销售均价(元/kg)"] || 999) < (b["2026年11月销售均价(元/kg)"] || 999) ? a : b);
+
+        const myA = selectedRows.find((r) => r["代码"] === "002714.SZ");
+        const myH = selectedRows.find((r) => r["代码"] === "02714.HK");
+
+        const minEvM = getBasisMetrics(minEvRow, state.basis);
+        const minMcM = getBasisMetrics(minMcRow, state.basis);
+        const maxMcM = getBasisMetrics(maxMcRow, state.basis);
+
+        const c12 = state.showEv
+          ? `
+            <div class="kpi-cell">
+              <div class="kpi-label">最低头均 EV（${escHtml(shortTag)}）</div>
+              <div class="kpi-val num" style="color:var(--accent-ev)">${fmtInt(minEvM.ev)}<span class="kpi-unit">元/头</span></div>
+              <div class="kpi-sub"><strong>${escHtml(minEvRow["简称"])}</strong> · 市值 ${fmtInt(minEvM.mc)} 元</div>
+            </div>
+            <div class="kpi-cell">
+              <div class="kpi-label">最低生猪头均市值（${escHtml(shortTag)}）</div>
+              <div class="kpi-val num">${fmtInt(minMcM.mc)}<span class="kpi-unit">元/头</span></div>
+              <div class="kpi-sub"><strong>${escHtml(minMcRow["简称"])}</strong> · 净负债 +${fmtInt(minMcM.ev - minMcM.mc)} 元</div>
+            </div>`
+          : `
+            <div class="kpi-cell">
+              <div class="kpi-label">最低生猪头均市值（${escHtml(shortTag)}）</div>
+              <div class="kpi-val num">${fmtInt(minMcM.mc)}<span class="kpi-unit">元/头</span></div>
+              <div class="kpi-sub"><strong>${escHtml(minMcRow["简称"])}</strong> · 生猪市值 ${fmt2(minMcRow._hogCapYi)} 亿</div>
+            </div>
+            <div class="kpi-cell">
+              <div class="kpi-label">最高生猪头均市值（${escHtml(shortTag)}）</div>
+              <div class="kpi-val num">${fmtInt(maxMcM.mc)}<span class="kpi-unit">元/头</span></div>
+              <div class="kpi-sub"><strong>${escHtml(maxMcRow["简称"])}</strong> · ${maxMcRow["代码"] === minMcRow["代码"] ? `总市值 ${fmt2(maxMcRow["折合人民币总市值(亿元)"])} 亿` : `高 +${fmtInt(maxMcM.mc - minMcM.mc)} 元`}</div>
+            </div>`;
+
+        const priceSub = maxPriceRow["代码"] === minPriceRow["代码"]
+          ? `10月 ${maxPriceRow["2026年10月销售均价(元/kg)"].toFixed(2)} 元`
+          : `较${escHtml(cleanStockName(minPriceRow["简称"]))} +${(maxPriceRow["2026年11月销售均价(元/kg)"] - minPriceRow["2026年11月销售均价(元/kg)"]).toFixed(2)} 元`;
+
+        let c4 = "";
+        if (myA && myH) {
+          const ahDiscount = ((myA._hogCapYi - myH._hogCapYi) / myA._hogCapYi * 100);
+          const myAM = getBasisMetrics(myA, state.basis);
+          const myHM = getBasisMetrics(myH, state.basis);
+          c4 = `
+            <div class="kpi-cell">
+              <div class="kpi-label">牧原 H / A 折价率</div>
+              <div class="kpi-val num">${ahDiscount.toFixed(1)}<span class="kpi-unit">%</span></div>
+              <div class="kpi-sub"><strong>02714.HK</strong> · ${state.showEv ? `头均EV差 ${fmtInt(myAM.ev - myHM.ev)} 元` : `头均市值差 ${fmtInt(myAM.mc - myHM.mc)} 元`}</div>
+            </div>`;
+        } else {
+          const avgVal = pool.reduce((s, r) => s + (state.showEv ? getBasisMetrics(r, state.basis).ev : getBasisMetrics(r, state.basis).mc), 0) / pool.length;
+          c4 = `
+            <div class="kpi-cell">
+              <div class="kpi-label">已选均值（${state.showEv ? "头均EV" : "头均市值"}）</div>
+              <div class="kpi-val num">${fmtInt(avgVal)}<span class="kpi-unit">元/头</span></div>
+              <div class="kpi-sub"><strong>已选 ${selectedRows.length} 个标的</strong> · ${escHtml(shortTag)}</div>
+            </div>`;
+        }
+
+        kpiEl.innerHTML = `
+          ${c12}
+          <div class="kpi-cell">
+            <div class="kpi-label">11月最高销售均价</div>
+            <div class="kpi-val num">${maxPriceRow["2026年11月销售均价(元/kg)"].toFixed(2)}<span class="kpi-unit">元/kg</span></div>
+            <div class="kpi-sub"><strong>${escHtml(cleanStockName(maxPriceRow["简称"]))}</strong> · ${priceSub}</div>
+          </div>
+          ${c4}
+        `;
+      }
+
+      // Tooltip
+      const tooltipEl = document.getElementById("tooltip");
+      function showTooltip(evt, html) {
+        tooltipEl.innerHTML = html;
+        tooltipEl.classList.add("visible");
+        moveTooltip(evt);
+      }
+      function moveTooltip(evt) {
+        const pad = 14;
+        const rect = tooltipEl.getBoundingClientRect();
+        let x = evt.clientX + pad;
+        let y = evt.clientY + pad;
+        if (x + rect.width > window.innerWidth - 10) x = evt.clientX - rect.width - pad;
+        if (y + rect.height > window.innerHeight - 10) y = evt.clientY - rect.height - pad;
+        tooltipEl.style.left = Math.max(8, x) + "px";
+        tooltipEl.style.top = Math.max(8, y) + "px";
+      }
+      function hideTooltip() { tooltipEl.classList.remove("visible"); }
+
+      function renderEvBarChart(rows) {
+        const wrap = document.getElementById("evChartWrap");
+        if (!rows.length) {
+          wrap.innerHTML = '<div class="empty-state">请至少勾选 1 个股票标的以查看图表</div>';
+          return;
+        }
+        const meta = BASIS_META[state.basis];
+        const basisLabel = state.basis === "p27_active" ? getProjModeLabel() : meta.label;
+        document.getElementById("barChartSubtitle").textContent = `${basisLabel} · 市值(${getHogCapModeShortLabel()}) · 点击柱体查溯源`;
+
+        const showEv = state.showEv;
+        const W = showEv ? 660 : 900;
+        const H = 278;
+        const pad = { top: 24, right: 20, bottom: 52, left: 50 };
+        const plotW = W - pad.left - pad.right;
+        const plotH = H - pad.top - pad.bottom;
+
+        const maxVal = Math.max(...rows.map((r) => { const bm = getBasisMetrics(r, state.basis); return showEv ? bm.ev : bm.mc; }), 1000);
+        const step = maxVal > 3500 ? 1000 : 500;
+        const yMax = Math.ceil(maxVal / step) * step + 500;
+        const ticks = 4;
+
+        let svg = `<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg">`;
+        for (let i = 0; i <= ticks; i++) {
+          const val = (yMax / ticks) * i;
+          const y = pad.top + plotH - (val / yMax) * plotH;
+          svg += `<line x1="${pad.left}" y1="${y.toFixed(1)}" x2="${W - pad.right}" y2="${y.toFixed(1)}" stroke="${i === 0 ? '#cbd5e1' : '#f1f5f9'}" stroke-dasharray="${i === 0 ? '' : '3,3'}" stroke-width="1" />`;
+          svg += `<text x="${pad.left - 8}" y="${(y + 4).toFixed(1)}" text-anchor="end" font-size="10.5" fill="#94a3b8" class="num">${Math.round(val).toLocaleString("zh-CN")}</text>`;
+        }
+
+        const slotW = plotW / rows.length;
+        const barW = Math.min(showEv ? 48 : 62, slotW * 0.5);
+
+        rows.forEach((r, idx) => {
+          const bm = getBasisMetrics(r, state.basis);
+          const mc = bm.mc;
+          const ev = bm.ev;
+          const netDebtPerHead = showEv ? Math.max(0, ev - mc) : 0;
+
+          const xCenter = pad.left + slotW * idx + slotW / 2;
+          const x = xCenter - barW / 2;
+          const mcH = (mc / yMax) * plotH;
+          const debtH = (netDebtPerHead / yMax) * plotH;
+          const yMc = pad.top + plotH - mcH;
+          const yDebt = yMc - debtH;
+
+          const isRef = r["市场"] === "A+H合并";
+          const mcFill = isRef ? "#5b6eae" : (state.basis === "p27_active" ? "#4338ca" : "#1e3a5f");
+          const debtFill = isRef ? "#b4c2f0" : "#e59a24";
+
+          const shortLabel = r["简称"].replace("牧原股份", "牧原").replace("合并参考", "合并");
+          const labelParts = shortLabel.includes("(")
+            ? [shortLabel.split("(")[0], "(" + shortLabel.split("(")[1]]
+            : [shortLabel, ""];
+
+          svg += `<g class="bar-group" data-idx="${idx}">`;
+          svg += `<rect x="${x.toFixed(1)}" y="${yMc.toFixed(1)}" width="${barW.toFixed(1)}" height="${mcH.toFixed(1)}" fill="${mcFill}" rx="${showEv ? 2 : 4}" />`;
+          if (showEv) {
+            svg += `<rect x="${x.toFixed(1)}" y="${yDebt.toFixed(1)}" width="${barW.toFixed(1)}" height="${debtH.toFixed(1)}" fill="${debtFill}" rx="3" />`;
+            svg += `<text x="${xCenter.toFixed(1)}" y="${(yDebt - 6).toFixed(1)}" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f172a" class="num">${fmtInt(ev)}</text>`;
+            if (mcH >= 22) {
+              svg += `<text x="${xCenter.toFixed(1)}" y="${(yMc + mcH / 2 + 4).toFixed(1)}" text-anchor="middle" font-size="10" font-weight="600" fill="#ffffff" class="num">${fmtInt(mc)}</text>`;
+            }
+          } else {
+            svg += `<text x="${xCenter.toFixed(1)}" y="${(yMc - 7).toFixed(1)}" text-anchor="middle" font-size="12" font-weight="700" fill="#0f172a" class="num">${fmtInt(mc)}</text>`;
+          }
+          svg += `<text x="${xCenter.toFixed(1)}" y="${pad.top + plotH + 17}" text-anchor="middle" font-size="11.2" font-weight="600" fill="#334155">${escHtml(labelParts[0])}</text>`;
+          if (labelParts[1]) {
+            svg += `<text x="${xCenter.toFixed(1)}" y="${pad.top + plotH + 31}" text-anchor="middle" font-size="10" fill="#94a3b8">${escHtml(labelParts[1])}</text>`;
+          }
+          svg += `</g>`;
+        });
+        svg += `</svg>`;
+        wrap.innerHTML = svg;
+
+        wrap.querySelectorAll(".bar-group").forEach((el) => {
+          const r = rows[Number(el.dataset.idx)];
+          const bm = getBasisMetrics(r, state.basis);
+          const debtPh = bm.ev - bm.mc;
+          const shortTag = state.basis === "p27_active" ? (state.showTableCustom ? "27自定出栏" : "27预计出栏") : `${meta.short}出栏`;
+          const evRows = showEv
+            ? `<div class="tooltip-row"><span>头均净负债</span><strong class="num" style="color:#fbbf24">+${fmtInt(debtPh)} 元</strong></div>
+               <div class="tooltip-row"><span>头均 EV</span><strong class="num" style="color:#5eead4">${fmtInt(bm.ev)} 元</strong></div>`
+            : "";
+          el.addEventListener("mouseenter", (e) => {
+            showTooltip(e, `
+              <div class="tooltip-title">${escHtml(r["简称"])}（${escHtml(r["代码"])}）</div>
+              <div class="tooltip-row"><span>${escHtml(shortTag)}</span><strong class="num">${fmt2(bm.vol)} 万头</strong></div>
+              <div class="tooltip-row"><span>生猪头均市值</span><strong class="num">${fmtInt(bm.mc)} 元</strong></div>
+              ${evRows}
+              <div class="tooltip-row"><span>11月均价</span><strong class="num">${r["2026年11月销售均价(元/kg)"].toFixed(2)} 元/kg</strong></div>
+            `);
+          });
+          el.addEventListener("mousemove", moveTooltip);
+          el.addEventListener("mouseleave", hideTooltip);
+          el.addEventListener("click", () => openStockAudit(r));
+        });
+      }
+
+      function renderStructureChart(rows) {
+        const wrap = document.getElementById("structureChartWrap");
+        if (!rows.length) {
+          wrap.innerHTML = '<div class="empty-state">请至少勾选 1 个股票标的以查看结构图</div>';
+          return;
+        }
+        const W = 520;
+        const rowH = 40;
+        const padTop = 6;
+        const H = padTop + rows.length * rowH + 14;
+        const labelW = 148;
+        const barAreaW = 294;
+
+        let svg = `<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg">`;
+        rows.forEach((r, idx) => {
+          const y = padTop + idx * rowH;
+          const mc = r._hogCapYi;
+          const nd = Math.max(0, r["净有息负债(亿元)"]);
+          const ev = mc + nd;
+          const mcPct = ev > 0 ? (mc / ev) * 100 : 100;
+          const ndPct = 100 - mcPct;
+          const mcW = (mcPct / 100) * barAreaW;
+          const ndW = barAreaW - mcW;
+          const dr = r["资产负债率(%)"];
+          const drColor = dr >= 65 ? "#d97706" : "#64748b";
+          const dispName = r["简称"].replace("合并参考", "合并");
+
+          svg += `<g class="bar-group" data-idx="${idx}">`;
+          svg += `<text x="0" y="${y + 14}" font-size="11.2" font-weight="600" fill="#1e293b">${escHtml(dispName)}</text>`;
+          svg += `<text x="0" y="${y + 28}" font-size="10" fill="#94a3b8" class="num">EV ${fmt2(ev)} 亿</text>`;
+
+          svg += `<rect x="${labelW}" y="${y + 7}" width="${mcW.toFixed(1)}" height="18" fill="#1e3a5f" rx="3" />`;
+          svg += `<rect x="${(labelW + mcW).toFixed(1)}" y="${y + 7}" width="${ndW.toFixed(1)}" height="18" fill="#e59a24" rx="3" />`;
+          if (mcW > 38) svg += `<text x="${(labelW + mcW / 2).toFixed(1)}" y="${y + 20}" text-anchor="middle" font-size="10" font-weight="600" fill="#ffffff" class="num">${mcPct.toFixed(0)}%</text>`;
+          if (ndW > 36) svg += `<text x="${(labelW + mcW + ndW / 2).toFixed(1)}" y="${y + 20}" text-anchor="middle" font-size="10" font-weight="600" fill="#ffffff" class="num">${ndPct.toFixed(0)}%</text>`;
+
+          svg += `<text x="${W - 2}" y="${y + 15}" text-anchor="end" font-size="11.2" font-weight="700" fill="${drColor}" class="num">${dr.toFixed(1)}%</text>`;
+          svg += `<text x="${W - 2}" y="${y + 28}" text-anchor="end" font-size="9.5" fill="#94a3b8">负债率</text>`;
+          svg += `</g>`;
+        });
+        svg += `</svg>`;
+        wrap.innerHTML = svg;
+
+        wrap.querySelectorAll(".bar-group").forEach((el) => {
+          const r = rows[Number(el.dataset.idx)];
+          const ev = r._hogEvYi;
+          const ndPct = (r["净有息负债(亿元)"] / ev * 100).toFixed(1);
+          el.addEventListener("mouseenter", (e) => {
+            showTooltip(e, `
+              <div class="tooltip-title">${escHtml(r["简称"])} 资本结构</div>
+              <div class="tooltip-row"><span>总市值</span><strong class="num">${fmt2(r["折合人民币总市值(亿元)"])} 亿</strong></div>
+              <div class="tooltip-row"><span>生猪对应市值</span><strong class="num" style="color:#5eead4">${fmt2(r._hogCapYi)} 亿 (${r._hogCapRatioPct.toFixed(0)}%)</strong></div>
+              <div class="tooltip-row"><span>净有息负债</span><strong class="num" style="color:#fbbf24">${fmt2(r["净有息负债(亿元)"])} 亿 (${ndPct}%)</strong></div>
+              <div class="tooltip-row"><span>资产负债率</span><strong class="num">${r["资产负债率(%)"].toFixed(2)}%</strong></div>
+            `);
+          });
+          el.addEventListener("mousemove", moveTooltip);
+          el.addEventListener("mouseleave", hideTooltip);
+          el.addEventListener("click", () => openStockAudit(r));
+        });
+      }
+
+      function shortCostLabel(full) {
+        const idx = full.indexOf("（");
+        const base = idx > 0 ? full.slice(0, idx) : full;
+        return base.replace("元/kg", "").trim();
+      }
+
+      function syncTableSortIndicators() {
+        document.querySelectorAll("#mainTable thead th.sortable").forEach((th) => {
+          const key = th.dataset.sortKey;
+          const ind = th.querySelector(".sort-ind");
+          const active = state.tableSortKey === key;
+          th.classList.toggle("sort-active", active);
+          if (ind) ind.textContent = !active ? "⇅" : (state.tableSortDir === "asc" ? "▲" : "▼");
+        });
+        document.getElementById("btnResetSort").classList.toggle("hidden", !state.tableSortKey);
+      }
+
+      function renderTable(rows) {
+        const meta = BASIS_META[state.basis];
+        const is27Basis = state.basis === "p27_active";
+        const showHistCols = !is27Basis;
+
+        const basisTag = is27Basis ? getProjModeLabel() : meta.short;
+        document.getElementById("tableContextHint").textContent =
+          `${basisTag} · ${getHogCapModeShortLabel()} · 均价/成本单位 元/kg · 点击表头排序`;
+
+        if (!is27Basis) {
+          document.querySelector("#thVol .th-label").textContent = `${meta.short}出栏(万)`;
+          document.querySelector("#thMc .th-label").textContent = `头均市值`;
+          document.querySelector("#thEv .th-label").textContent = `头均EV`;
+        }
+
+        syncTableProjColumnVisibility();
+        syncTableSortIndicators();
+
+        const tbody = document.getElementById("dataTableBody");
+        if (!rows.length) {
+          tbody.innerHTML = '<tr class="empty-row"><td colspan="24" class="empty-state">当前未选择任何股票，请点击顶部“选择股票”勾选要对比的标的。</td></tr>';
+          return;
+        }
+
+        tbody.innerHTML = rows.map((r, idx) => {
+          const bm = getBasisMetrics(r, is27Basis ? "ttm" : state.basis);
+          const isRef = r["市场"] === "A+H合并";
+          const debtRatioCls = r["资产负债率(%)"] >= 65 ? "val-warn" : "td-muted";
+          const costShort = shortCostLabel(r["参考完全成本"]);
+          const costMid = r["当前完全成本中枢(元/kg)"];
+          const spread = r["11月公斤价差_均价减成本(元/kg)"];
+          const spreadText = spread !== null && spread !== undefined ? `价差 ${spread > 0 ? "+" : ""}${spread.toFixed(2)}` : "-";
+          const p11 = r["2026年11月销售均价(元/kg)"];
+          const p10 = r["2026年10月销售均价(元/kg)"];
+          const mom = r["11月均价环比(%)"];
+          const momSign = mom > 0 ? "+" : "";
+          const momCls = mom > 0 ? "txt-neg" : "txt-pos";
+
+          const sd = state.snapshot.sales_data[r._compKey];
+          const baseCost27 = r._baseCost27;
+          const costDrop = costMid ? (baseCost27 - costMid) : null;
+          let costSubText = "";
+          let costTip = "";
+          if (state.volBaseline === "conservative") {
+            costSubText = "维持26现状";
+            costTip = sd.cost_2027_cons_note || "保守情景：维持2026年现状完全成本";
+          } else if (state.volBaseline === "design") {
+            costSubText = `中性 ${Number(sd.cost_2027_est).toFixed(2)}`;
+            costTip = `${sd.cost_2027_design_note || sd.cost_2027_est_note}（较现状 ${costDrop !== null ? (costDrop > 0 ? "+" : "") + costDrop.toFixed(2) : "-"}）`;
+          } else {
+            costSubText = `上限 ${getDesign2027Cost(r._compKey).toFixed(2)}`;
+            costTip = `${sd.cost_2027_est_note}（较现状 ${costDrop !== null ? (costDrop > 0 ? "+" : "") + costDrop.toFixed(2) : "-"}）`;
+          }
+
+          const customCost = r._cost27Custom;
+          const customDiff = customCost - baseCost27;
+          const customDiffText = Math.abs(customDiff) < 0.005 ? "同预计" : `${customDiff > 0 ? "+" : ""}${customDiff.toFixed(2)}`;
+
+          let estVolTip = sd.cap_2027_est_note;
+          let estVolSub = `上限 ${sd.cap_2027_design}`;
+          if (state.volBaseline === "conservative") {
+            estVolTip = sd.cap_2027_cons_note || "保守情景：直接采用 2026年化出栏（无额外扩产假设）";
+            estVolSub = "26年化口径";
+          } else if (state.volBaseline === "design") {
+            estVolTip = sd.cap_2027_design_note;
+            estVolSub = `中性 ${sd.cap_2027_est}`;
+          }
+          const volDiffInfo = formatVolDiffText(r._vol27, r._baseVol27);
+
+          const histHiddenCls = showHistCols ? "" : "hidden";
+          const histEvHiddenCls = (showHistCols && state.showEv) ? "" : "hidden";
+          const cost27HiddenCls = state.show27Cost ? "" : "hidden";
+          const cost27CustomHiddenCls = (state.show27Cost && state.showTableCustom) ? "" : "hidden";
+          const vol27HiddenCls = state.show27Vol ? "" : "hidden";
+          const vol27CustomHiddenCls = (state.show27Vol && state.showTableCustom) ? "" : "hidden";
+          const vol27EvHiddenCls = (state.show27Vol && state.showEv) ? "" : "hidden";
+          const pe27HiddenCls = state.show27Pe ? "" : "hidden";
+          const pe27EvHiddenCls = (state.show27Pe && state.showEv) ? "" : "hidden";
+          const evHiddenCls = state.showEv ? "" : "hidden";
+
+          const codeSub = r["代码"] === "002714.SZ+02714.HK"
+            ? "A+H 合并参考"
+            : (r["财报截止日"] === "2026-06-30" ? `${r["代码"]} · 26H1` : r["代码"]);
+
+          return `
+            <tr class="${isRef ? 'row-ref' : ''}" data-idx="${idx}" data-code="${escHtml(r["代码"])}">
+              <td>
+                <div class="stock-row">${getMarketBadge(r["市场"])}<span>${escHtml(cleanStockName(r["简称"]))}</span></div>
+                <div class="stock-sub num">${escHtml(codeSub)}</div>
+              </td>
+              <td class="num td-muted" title="${escHtml(r["最新价"])}">${escHtml(formatCompactPrice(r["最新价"]))}</td>
+              <td class="num td-muted">${fmt2(r["折合人民币总市值(亿元)"])}</td>
+              <td class="num" title="${escHtml(r["非猪业务剥离依据"] || r["业务纯度说明"])}">
+                <div class="cell-main">${fmt2(r._hogCapYi)}</div>
+                <div class="cell-sub">${r._nonHogDeductYi > 0 ? `-${r._nonHogDeductYi.toFixed(1)}亿 · ${r._hogCapRatioPct.toFixed(0)}%` : "100%"}</div>
+              </td>
+              <td class="num td-muted col-ev ${evHiddenCls}">${fmt2(r["净有息负债(亿元)"])}</td>
+              <td class="num ${debtRatioCls}">${r["资产负债率(%)"].toFixed(1)}%</td>
+              <td class="num td-muted col-ev ${evHiddenCls}" title="生猪对应市值 + 净有息负债">${fmt2(r._hogEvYi)}</td>
+              <td class="num" title="${escHtml(r["均价口径"])} · 10月 ${p10.toFixed(2)} 元/kg">
+                <div class="cell-main">${p11.toFixed(2)}</div>
+                <div class="cell-sub ${momCls}">${momSign}${mom.toFixed(1)}%</div>
+              </td>
+              <td class="num" title="${escHtml(r["参考完全成本"])}">
+                <div class="cell-main" style="color:var(--ink-secondary)">${escHtml(costShort)}</div>
+                <div class="cell-sub">${escHtml(spreadText)}</div>
+              </td>
+              <td class="num td-proj col-27-cost ${cost27HiddenCls}" title="${escHtml(costTip)}">
+                <div>${baseCost27.toFixed(2)}</div>
+                <div class="cell-sub">${escHtml(costSubText)}</div>
+              </td>
+              <td class="num td-proj col-27-cost col-custom ${cost27CustomHiddenCls}" onclick="event.stopPropagation()">
+                <input type="number" step="0.1" min="5" max="30" class="table-input table-cost-input" data-comp="${r._compKey}" value="${customCost.toFixed(2)}" aria-label="${escHtml(r["简称"])} 自定27成本" />
+                <div class="cell-sub table-cost-diff ${customDiff < -0.005 ? 'txt-pos' : ''}" data-comp="${r._compKey}">${escHtml(customDiffText)}</div>
+              </td>
+              <td class="num td-muted col-hist ${histHiddenCls}">${fmt2(bm.vol)}</td>
+              <td class="num val-mc col-hist ${histHiddenCls}">${fmtInt(bm.mc)}</td>
+              <td class="num val-ev col-hist col-ev ${histEvHiddenCls}">${fmtInt(bm.ev)}</td>
+              <td class="num td-proj col-27-vol ${vol27HiddenCls}" title="${escHtml(estVolTip)}">
+                <div>${r._baseVol27.toLocaleString("zh-CN")}</div>
+                <div class="cell-sub">${escHtml(estVolSub)}</div>
+              </td>
+              <td class="num td-proj col-27-vol col-custom ${vol27CustomHiddenCls}" onclick="event.stopPropagation()">
+                <input type="number" step="10" min="1" class="table-input table-input-vol table-vol-input" data-comp="${r._compKey}" value="${r._vol27}" aria-label="${escHtml(r["简称"])} 27自定出栏" />
+                <div class="${volDiffInfo.cls}" data-comp="${r._compKey}">${escHtml(volDiffInfo.text)}</div>
+              </td>
+              <td class="num td-proj col-27-vol ${vol27HiddenCls}" title="按27预计出栏(${r._baseVol27}万头)">${fmtInt(r._mc27Est)}</td>
+              <td class="num td-proj val-27 col-27-vol col-custom cell-mc27 ${vol27CustomHiddenCls}" title="按27自定出栏(${r._vol27}万头)">${fmtInt(r._mc27)}</td>
+              <td class="num td-proj val-ev col-27-vol col-ev cell-ev27 ${vol27EvHiddenCls}" title="${state.showTableCustom ? `按27自定出栏(${r._vol27}万头)` : `按27预计出栏(${r._baseVol27}万头)`}">${fmtInt(r._effEv27)}</td>
+              <td class="num td-proj col-27-pe cell-head-profit27 ${r._headProfit27 >= 0 ? 'txt-pos' : 'txt-neg'} ${pe27HiddenCls}" title="(27卖价 ${r._price27.toFixed(2)} − ${state.showTableCustom ? '自定' : '预计'}成本 ${r._effCost27.toFixed(2)}) × ${state.weightKg2027}kg">${r._headProfit27 >= 0 ? '+' : ''}${fmtInt(r._headProfit27)}</td>
+              <td class="num td-proj col-27-pe cell-profit27 ${r._profit27 >= 0 ? 'txt-pos' : 'txt-neg'} ${pe27HiddenCls}">${r._profit27 >= 0 ? '+' : ''}${fmt2(r._profit27)}</td>
+              <td class="num td-proj col-27-pe ${pe27HiddenCls}"><span class="pe-pill cell-pe27 ${getPeBadgeClass(r._pe27)}">${formatPeText(r._pe27)}</span></td>
+              <td class="num td-proj col-27-pe col-ev ${pe27EvHiddenCls}"><span class="pe-pill cell-ev-profit27 ${getPeBadgeClass(r._evProfit27)}">${formatPeText(r._evProfit27)}</span></td>
+              <td><button type="button" class="ghost-link audit-btn" data-audit-idx="${idx}">溯源</button></td>
+            </tr>
+          `;
+        }).join("");
+
+        tbody.querySelectorAll("tr").forEach((tr) => {
+          const r = rows[Number(tr.dataset.idx)];
+          tr.addEventListener("click", () => openStockAudit(r));
+        });
+        tbody.querySelectorAll(".audit-btn").forEach((btn) => {
+          btn.addEventListener("click", (e) => {
+            e.stopPropagation();
+            openStockAudit(rows[Number(btn.dataset.auditIdx)]);
+          });
+        });
+        tbody.querySelectorAll(".table-cost-input").forEach((inp) => {
+          inp.addEventListener("click", (e) => e.stopPropagation());
+          inp.addEventListener("input", (e) => {
+            const num = parseFloat(e.target.value);
+            if (Number.isFinite(num) && num > 0) syncCustomCostInputs(e.target.dataset.comp, num, e.target);
+          });
+        });
+        tbody.querySelectorAll(".table-vol-input").forEach((inp) => {
+          inp.addEventListener("click", (e) => e.stopPropagation());
+          inp.addEventListener("input", (e) => {
+            const num = parseFloat(e.target.value);
+            if (Number.isFinite(num) && num > 0) syncCustomVolInputs(e.target.dataset.comp, num, e.target);
+          });
+        });
+      }
+
+      function renderPeMatrix(rows) {
+        const card = document.getElementById("peMatrixCard");
+        const body = document.getElementById("peMatrixBody");
+        const btnCol = document.getElementById("btnCollapseMatrix");
+        card.classList.toggle("hidden", !state.show27Pe);
+        if (!state.show27Pe) return;
+
+        body.classList.toggle("hidden", state.matrixCollapsed);
+        btnCol.textContent = state.matrixCollapsed ? "展开" : "收起";
+
+        const premNote = state.useRegionalPremium ? "含区域溢价(东瑞+2.0/巨星+0.8)" : "全行业统一猪价";
+        const srcNote = state.showTableCustom ? "自定出栏/成本" : `预计出栏(${getBaselineLabel()})/预计成本`;
+        document.getElementById("peMatrixSubtitle").textContent = `${srcNote} · 体重 ${state.weightKg2027}kg · ${premNote} · 纯养猪免税`;
+
+        if (state.matrixCollapsed) return;
+        if (!rows.length) {
+          body.innerHTML = '<div class="empty-state">请至少勾选 1 个股票标的以查看情景敏感性矩阵</div>';
+          return;
+        }
+
+        const metric = state.matrixMetric;
+        const headCells = MATRIX_PRICES.map((p) => {
+          const isCur = Math.abs(p - state.hogPrice2027) < 0.01;
+          return `<th class="${isCur ? 'col-cur-price' : ''}">${p.toFixed(1)} 元${isCur ? ' ★' : ''}</th>`;
+        }).join("");
+
+        const bodyRows = rows.map((r) => {
+          const prem = getCompanyPremium(r._compKey);
+          const cells = MATRIX_PRICES.map((baseP) => {
+            const sellP = baseP + prem;
+            const res = calcProfitPe(r._hogCapYi, r._hogEvYi, r._effVol27, sellP, r._effCost27, state.weightKg2027);
+            let mainText = "";
+            let subText = "";
+            let tdCls = "";
+            if (metric === "profit") {
+              mainText = `${res.profitYi >= 0 ? "+" : ""}${fmt2(res.profitYi)} 亿`;
+              subText = `头均 ${res.headProfit >= 0 ? "+" : ""}${fmtInt(res.headProfit)}`;
+              tdCls = res.profitYi <= 0 ? "matrix-td-loss" : (res.headProfit >= 400 ? "matrix-td-deep" : "matrix-td-low");
+            } else {
+              const ratio = metric === "ev_profit" ? res.evProfit : res.pe;
+              mainText = formatPeText(ratio);
+              subText = `${res.profitYi >= 0 ? "+" : ""}${fmt2(res.profitYi)} 亿`;
+              if (ratio === null) tdCls = "matrix-td-loss";
+              else if (ratio <= 6) tdCls = "matrix-td-deep";
+              else if (ratio <= 10) tdCls = "matrix-td-low";
+              else if (ratio <= 15) tdCls = "matrix-td-mid";
+            }
+            const mainColor = res.profitYi <= 0 ? "color:#b91c1c;" : (metric === "profit" ? "color:#0f766e;" : "");
+            return `
+              <td class="num ${tdCls}" title="${escHtml(r["简称"])} @ 卖价 ${sellP.toFixed(2)} − 成本 ${r._effCost27.toFixed(2)}">
+                <div class="matrix-cell-main" style="${mainColor}">${mainText}</div>
+                <div class="matrix-cell-sub">${subText}</div>
+              </td>
+            `;
+          }).join("");
+
+          return `
+            <tr class="${r["市场"] === "A+H合并" ? "row-ref" : ""}">
+              <td>
+                <div class="stock-row">${getMarketBadge(r["市场"])}<span>${escHtml(cleanStockName(r["简称"]))}</span></div>
+                <div class="stock-sub num">${r._effVol27}万头 · 成本 ${r._effCost27.toFixed(2)}${prem > 0 ? ` · +${prem.toFixed(1)}` : ""}</div>
+              </td>
+              ${cells}
+            </tr>
+          `;
+        }).join("");
+
+        body.innerHTML = `
+          <table class="matrix-table">
+            <thead><tr><th>标的（${state.showTableCustom ? "自定假设" : "预计基准"}）</th>${headCells}</tr></thead>
+            <tbody>${bodyRows}</tbody>
+          </table>
+        `;
+      }
+
+      function renderInsights() {
+        const meta = BASIS_META[state.basis];
+        const shortTag = state.basis === "p27_active" ? getProjModeLabel() : meta.short;
+        const selected = getFilteredRows();
+        const listEl = document.getElementById("insightList");
+        const teaserEl = document.getElementById("notesTeaser");
+
+        if (!selected.length) {
+          listEl.innerHTML = '<li>请至少勾选 1 个股票标的以生成投研对比洞察。</li>';
+          teaserEl.textContent = "未勾选股票";
+          return;
+        }
+
+        const byCode = Object.fromEntries(selected.map((r) => [r["代码"], r]));
+        const myA = byCode["002714.SZ"];
+        const myH = byCode["02714.HK"];
+        const jx = byCode["603477.SH"];
+        const cf = byCode["01610.HK"];
+        const dr = byCode["001201.SZ"];
+
+        const items = [];
+        const teaserParts = [];
+
+        const maxP = selected.reduce((a, b) => a["2026年11月销售均价(元/kg)"] > b["2026年11月销售均价(元/kg)"] ? a : b);
+        const minP = selected.reduce((a, b) => a["2026年11月销售均价(元/kg)"] < b["2026年11月销售均价(元/kg)"] ? a : b);
+        if (maxP["代码"] !== minP["代码"]) {
+          const diffP = (maxP["2026年11月销售均价(元/kg)"] - minP["2026年11月销售均价(元/kg)"]).toFixed(2);
+          items.push(`<li><strong>11 月均价分化：</strong>${escHtml(cleanStockName(maxP["简称"]))}（${maxP["2026年11月销售均价(元/kg)"].toFixed(2)} 元/kg）高于 ${escHtml(cleanStockName(minP["简称"]))}（${minP["2026年11月销售均价(元/kg)"].toFixed(2)} 元/kg）约 <strong class="num">+${diffP} 元/kg</strong>。</li>`);
+          teaserParts.push(`均价差 +${diffP} 元/kg`);
+        } else {
+          items.push(`<li><strong>${escHtml(cleanStockName(maxP["简称"]))} 11 月均价 ${maxP["2026年11月销售均价(元/kg)"].toFixed(2)} 元/kg：</strong>参考成本 ${escHtml(shortCostLabel(maxP["参考完全成本"]))}，公斤价差约 <strong class="num">${maxP["11月公斤价差_均价减成本(元/kg)"]?.toFixed(2) ?? "-"} 元/kg</strong>。</li>`);
+          teaserParts.push(`11月均价 ${maxP["2026年11月销售均价(元/kg)"].toFixed(2)} 元/kg`);
+        }
+
+        if (cf) {
+          const cfM = getBasisMetrics(cf, state.basis);
+          const cfMult = (cf["净有息负债(亿元)"] / cf._hogCapYi).toFixed(1);
+          items.push(state.showEv
+            ? `<li><strong>中粮家佳康高杠杆特征：</strong>生猪对应市值 ${fmt2(cf._hogCapYi)} 亿（${escHtml(shortTag)}头均 ${fmtInt(cfM.mc)} 元），净有息负债为生猪市值的 <strong>${cfMult} 倍</strong>，加回净负债后头均 EV 为 <strong class="num">${fmtInt(cfM.ev)} 元</strong>。</li>`
+            : `<li><strong>中粮家佳康生猪头均市值偏低：</strong>${escHtml(shortTag)}生猪头均市值 <strong class="num">${fmtInt(cfM.mc)} 元</strong>（开启顶部 EV 开关可还原净负债负担）。</li>`
+          );
+        }
+
+        if (myA && myH) {
+          const myAM = getBasisMetrics(myA, state.basis);
+          const myHM = getBasisMetrics(myH, state.basis);
+          const ahDisc = ((myA._hogCapYi - myH._hogCapYi) / myA._hogCapYi * 100).toFixed(1);
+          items.push(state.showEv
+            ? `<li><strong>牧原 H/A 折价 ${ahDisc}%：</strong>H 股生猪头均 EV <strong class="num">${fmtInt(myHM.ev)} 元</strong>（A 股 ${fmtInt(myAM.ev)} 元），叠加约 11.4 元/kg 行业最低成本。</li>`
+            : `<li><strong>牧原 H/A 折价 ${ahDisc}%：</strong>H 股生猪头均市值 <strong class="num">${fmtInt(myHM.mc)} 元</strong>（A 股 ${fmtInt(myAM.mc)} 元）。</li>`
+          );
+          teaserParts.unshift(`牧原 H/A 折价 ${ahDisc}%`);
+        }
+
+        if (state.show27Vol) {
+          const parts = selected
+            .filter((r) => r["市场"] !== "A+H合并" || selected.length === 1)
+            .map((r) => `${escHtml(r["简称"])} ${fmtInt(state.showEv ? r._effEv27 : r._effMc27)} 元`);
+          if (parts.length) {
+            items.push(`<li><strong>2027 测算（${escHtml(getProjModeLabel())}）：</strong>已选标的${state.showEv ? "头均 EV" : "头均市值"}为 <strong class="num">${parts.join("、")}</strong>。</li>`);
+          }
+        } else if (jx || dr) {
+          const parts = [];
+          if (jx) {
+            const jxM = getBasisMetrics(jx, state.basis);
+            parts.push(`巨星农牧${state.showEv ? "头均EV" : "头均市值"} <strong class="num">${fmtInt(state.showEv ? jxM.ev : jxM.mc)} 元</strong>`);
+          }
+          if (dr) {
+            const drM = getBasisMetrics(dr, state.basis);
+            parts.push(`东瑞股份${state.showEv ? "头均EV" : "头均市值"} <strong class="num">${fmtInt(state.showEv ? drM.ev : drM.mc)} 元</strong>（供港溢价）`);
+          }
+          items.push(`<li><strong>区域龙头：</strong>${parts.join("；")}。</li>`);
+        }
+
+        listEl.innerHTML = items.join("");
+        teaserEl.textContent = teaserParts.join(" · ");
+
+        const fx = state.snapshot.fx;
+        document.getElementById("globalSourceSummary").innerHTML = `
+          <div><strong>行情：</strong>东方财富 push2（<a href="${escHtml(state.snapshot.quote_url)}" target="_blank" rel="noopener">原始 JSON</a>）</div>
+          <div><strong>汇率：</strong>1 HKD = <span class="num">${fx.rate_used.toFixed(4)}</span> CNY（<a href="${escHtml(fx.source_url)}" target="_blank" rel="noopener">接口</a>）</div>
+          <div><strong>财报与月报：</strong>A股 2026Q3 / 中粮 2026H1（人民币记账）；出栏与均价取自交易所 2025.12–2026.11 官方月度简报。</div>
+        `;
+      }
+
+      // Modal
+      const modalBackdrop = document.getElementById("auditModalBackdrop");
+      const modalTitle = document.getElementById("modalTitle");
+      const modalBody = document.getElementById("modalBody");
+
+      function openStockAudit(rawRow) {
+        const r = enrichRow(rawRow);
+        const snap = state.snapshot;
+        const compKey = r._compKey;
+        const bs = snap.balance_sheets[compKey];
+        const sales = snap.sales_data[compKey];
+        const fx = snap.fx;
+
+        const p11 = r["2026年11月销售均价(元/kg)"];
+        const p10 = r["2026年10月销售均价(元/kg)"];
+        const mom = r["11月均价环比(%)"];
+        const spread = r["11月公斤价差_均价减成本(元/kg)"];
+        const spreadHtml = spread === null || spread === undefined
+          ? '<span style="color:var(--ink-muted)">未公开精确成本</span>'
+          : `<span class="${spread < 0 ? 'txt-neg' : 'txt-pos'} num">${spread > 0 ? '+' : ''}${spread.toFixed(2)} 元/kg</span>`;
+
+        modalTitle.textContent = `溯源审计 · ${r["简称"]}（${r["代码"]}）`;
+
+        const debtRows = Object.entries(bs.debt_breakdown)
+          .map(([k, v]) => `<div class="kv-item"><span class="kv-k">${escHtml(k)}</span><span class="kv-v num">${fmtYi(v)}</span></div>`)
+          .join("");
+
+        const evSectionHtml = state.showEv
+          ? `<div class="audit-section">
+            <h4>③ 有息负债与 EV 拆解（截止 ${escHtml(bs.report_date)}）</h4>
+            <div class="kv-grid">
+              ${debtRows}
+              <div class="kv-item"><span class="kv-k"><strong>有息负债合计</strong></span><span class="kv-v num"><strong>${fmtYi(bs.interest_debt_cny)}</strong></span></div>
+              <div class="kv-item"><span class="kv-k">减：货币资金</span><span class="kv-v num">-${fmtYi(bs.cash_cny)}</span></div>
+              <div class="kv-item"><span class="kv-k"><strong>净有息负债</strong></span><span class="kv-v num val-warn"><strong>${fmtYi(bs.net_debt_cny)}</strong></span></div>
+              <div class="kv-item"><span class="kv-k"><strong>生猪对应 EV</strong></span><span class="kv-v num val-ev"><strong>${fmt2(r._hogEvYi)} 亿元</strong></span></div>
+            </div>
+            <a class="audit-link" href="${escHtml(bs.source_url)}" target="_blank" rel="noopener">↗ 原始财报 API：${escHtml(bs.source_url)}</a>
+          </div>` : "";
+
+        const cons27Vol = getCons2027Vol(compKey);
+        const cons27Mc = cons27Vol > 0 ? Math.round(r._hogCapYi / cons27Vol * 10000) : 0;
+        const est27Mc = sales.cap_2027_est > 0 ? Math.round(r._hogCapYi / sales.cap_2027_est * 10000) : 0;
+        const des27Mc = sales.cap_2027_design > 0 ? Math.round(r._hogCapYi / sales.cap_2027_design * 10000) : 0;
+
+        const segInfo = snap.segments ? snap.segments[compKey] : null;
+        let segTableHtml = "";
+        if (segInfo && segInfo.periods) {
+          const pKey = segInfo.latest_period || Object.keys(segInfo.periods).sort().reverse()[0];
+          const segRows = (segInfo.periods[pKey] || []).map((s) => `
+            <tr>
+              <td>${escHtml(s.item)}</td>
+              <td class="num">${s.revenue_yi ? fmt2(s.revenue_yi) + " 亿" : "-"}</td>
+              <td class="num">${s.ratio_pct ? s.ratio_pct.toFixed(2) + "%" : "-"}</td>
+              <td class="num">${s.profit_yi !== null && s.profit_yi !== undefined ? fmt2(s.profit_yi) + " 亿" : "-"}</td>
+            </tr>`).join("");
+          segTableHtml = `
+            <div style="margin-top:10px;font-size:12px;font-weight:600;color:var(--ink-secondary);">主营业务分部构成（${escHtml(pKey)} 财报）</div>
+            <table class="seg-mini-table">
+              <thead><tr><th>业务分部</th><th>营业收入</th><th>营收占比</th><th>毛利/分部盈利</th></tr></thead>
+              <tbody>${segRows}</tbody>
+            </table>
+            <div class="audit-note" style="margin-top:8px;">
+              <strong>生猪业务剥离依据（${escHtml(getHogCapModeShortLabel())}）：</strong>${escHtml(sales.non_hog_note || r["业务纯度说明"])}
+            </div>
+            ${segInfo.source_url && segInfo.source_url.startsWith("http") && !segInfo.source_url.includes("（") ? `<a class="audit-link" href="${escHtml(segInfo.source_url)}" target="_blank" rel="noopener">↗ F10 主营构成接口：${escHtml(segInfo.source_url)}</a>` : `<div style="margin-top:6px;font-size:11.5px;color:var(--ink-muted);">分部来源：${escHtml(segInfo.source_url || "")}</div>`}
+          `;
+        }
+
+        modalBody.innerHTML = `
+          <div class="audit-section">
+            <h4>① 总市值 → 生猪业务对应市值剥离链路</h4>
+            <div class="kv-grid">
+              <div class="kv-item"><span class="kv-k">市值计算口径</span><span class="kv-v">${escHtml(r["市值口径说明"])}</span></div>
+              <div class="kv-item"><span class="kv-k">最新收盘价</span><span class="kv-v num">${escHtml(r["最新价"])}</span></div>
+              <div class="kv-item"><span class="kv-k">全公司总市值</span><span class="kv-v num">${fmt2(r["折合人民币总市值(亿元)"])} 亿元</span></div>
+              <div class="kv-item"><span class="kv-k">扣减非猪业务</span><span class="kv-v num val-warn">-${fmt2(r._nonHogDeductYi)} 亿元（${escHtml(getHogCapModeShortLabel())}）</span></div>
+              <div class="kv-item"><span class="kv-k"><strong>生猪对应市值</strong></span><span class="kv-v num val-ev"><strong>${fmt2(r._hogCapYi)} 亿元（${r._hogCapRatioPct.toFixed(1)}%）</strong></span></div>
+              <div class="kv-item"><span class="kv-k">汇率 / 行情时间</span><span class="kv-v num">${fx.rate_used.toFixed(4)} · ${escHtml(r["行情更新时间"].slice(5, 16))}</span></div>
+            </div>
+            ${segTableHtml}
+          </div>
+
+          <div class="audit-section">
+            <h4>② 销售均价与公斤价差</h4>
+            <div class="kv-grid">
+              <div class="kv-item"><span class="kv-k">11月销售均价</span><span class="kv-v num">${p11.toFixed(2)} 元/kg</span></div>
+              <div class="kv-item"><span class="kv-k">10月 / 环比</span><span class="kv-v num">${p10.toFixed(2)} 元 · ${mom > 0 ? '+' : ''}${mom.toFixed(2)}%</span></div>
+              <div class="kv-item"><span class="kv-k">参考完全成本</span><span class="kv-v">${escHtml(r["参考完全成本"])}</span></div>
+              <div class="kv-item"><span class="kv-k">11月公斤价差</span><span class="kv-v">${spreadHtml}</span></div>
+            </div>
+          </div>
+
+          ${evSectionHtml}
+
+          <div class="audit-section">
+            <h4>${state.showEv ? '④' : '③'} 历史出栏量与公告出处</h4>
+            <div class="kv-grid">
+              <div class="kv-item"><span class="kv-k">2025 全年</span><span class="kv-v num">${fmt2(sales.vol_2025_full)} 万头</span></div>
+              <div class="kv-item"><span class="kv-k">25.12 / 26.1-11</span><span class="kv-v num">${fmt2(sales.vol_2025_12)} / ${fmt2(sales.vol_2026_1_11)} 万头</span></div>
+              <div class="kv-item"><span class="kv-k">TTM / 26年化</span><span class="kv-v num">${fmt2(r["TTM滚动12月出栏(万头)"])} / ${fmt2(r["2026年化出栏(万头)"])} 万头</span></div>
+              <div class="kv-item"><span class="kv-k">TTM 头均市值${state.showEv ? ' / EV' : ''}</span><span class="kv-v num">${fmtInt(r._mcTtm)}${state.showEv ? ' / ' + fmtInt(r._evTtm) : ''} 元</span></div>
+            </div>
+            <div class="audit-note" style="margin-top:8px;">
+              <div><strong>公告出处：</strong>${escHtml(r["出栏量来源"])}</div>
+            </div>
+          </div>
+
+          <div class="audit-section" style="margin-bottom:0;">
+            <h4>${state.showEv ? '⑤' : '④'} 2027 保守 / 中性 / 上限情景测算</h4>
+            <div class="kv-grid">
+              <div class="kv-item"><span class="kv-k">出栏（保/中/上，万头）</span><span class="kv-v num">${cons27Vol} / ${sales.cap_2027_est} / ${sales.cap_2027_design}</span></div>
+              <div class="kv-item"><span class="kv-k">对应头均市值（保/中/上）</span><span class="kv-v num val-27">${fmtInt(cons27Mc)} / ${fmtInt(est27Mc)} / ${fmtInt(des27Mc)}</span></div>
+              <div class="kv-item"><span class="kv-k">成本（保/中/上，元/kg）</span><span class="kv-v num">${getCons2027Cost(compKey).toFixed(2)} / ${Number(sales.cost_2027_est).toFixed(2)} / ${getDesign2027Cost(compKey).toFixed(2)}</span></div>
+              <div class="kv-item"><span class="kv-k">基准卖价（保/中/上）</span><span class="kv-v num">${getScenarioBasePrice("conservative").toFixed(1)} / ${getScenarioBasePrice("neutral").toFixed(1)} / ${getScenarioBasePrice("design").toFixed(1)} 元/kg</span></div>
+              <div class="kv-item"><span class="kv-k">当前生效（${escHtml(getBaselineLabel())}）</span><span class="kv-v num">${fmt2(r._effVol27)} 万头 · 成本 ${r._effCost27.toFixed(2)} · 卖价 ${r._price27.toFixed(2)}</span></div>
+              <div class="kv-item"><span class="kv-k">27预计利润 / PE</span><span class="kv-v num ${r._profit27 >= 0 ? 'txt-pos' : 'txt-neg'}">${r._profit27 >= 0 ? '+' : ''}${fmt2(r._profit27)} 亿 · ${formatPeText(r._pe27)}${state.showEv ? ' / EV ' + formatPeText(r._evProfit27) : ''}</span></div>
+            </div>
+            <div class="audit-note" style="margin-top:8px;">
+              <div><strong>保守情景：</strong>${escHtml(sales.cap_2027_cons_note || "采用2026年化出栏")}；${escHtml(sales.cost_2027_cons_note || "维持2026现状成本")}</div>
+              <div style="margin-top:4px;"><strong>中性情景：</strong>${escHtml(sales.cap_2027_est_note)}；${escHtml(sales.cost_2027_est_note)}</div>
+              <div style="margin-top:4px;"><strong>上限情景：</strong>${escHtml(sales.cap_2027_design_note)}；${escHtml(sales.cost_2027_design_note || "")}</div>
+            </div>
+          </div>
+        `;
+        modalBackdrop.classList.add("open");
+      }
+
+      function openGlobalAudit() {
+        const snap = state.snapshot;
+        modalTitle.textContent = "口径说明与全局数据溯源";
+        const quoteRows = Object.values(snap.quotes)
+          .map((q) => `<div class="kv-item"><span class="kv-k">${escHtml(q.name)} (${escHtml(q.code)})</span><span class="kv-v num">${q.price} ${q.currency} · ${(q.total_shares / 1e8).toFixed(2)}亿股</span></div>`)
+          .join("");
+
+        modalBody.innerHTML = `
+          <div class="audit-section">
+            <h4>核心计算公式</h4>
+            <div class="formula-box" style="margin-bottom:0;">
+              <div><strong>生猪对应市值</strong> = <code>折合人民币总市值 − 非猪业务估值（SOTP 扣减，可顶部自定义）</code></div>
+              <div><strong>头均市值</strong> = <code>生猪对应市值(亿) ÷ 出栏量(万头) × 10,000</code></div>
+              <div><strong>头均 EV</strong> = <code>(生猪对应市值 + 有息负债 − 货币资金) ÷ 出栏量 × 10,000</code></div>
+              <div><strong>27E 纯养猪 PE</strong> = <code>生猪对应市值 ÷ 27E 纯养猪预计利润</code>（养猪业务免企业所得税）</div>
+            </div>
+          </div>
+          <div class="audit-section">
+            <h4>行情接口原始快照（${escHtml(snap.run_time)}）</h4>
+            <div class="kv-grid">${quoteRows}</div>
+            <a class="audit-link" href="${escHtml(snap.quote_url)}" target="_blank" rel="noopener">↗ 行情原始接口：${escHtml(snap.quote_url)}</a>
+          </div>
+          <div class="audit-section">
+            <h4>汇率校验</h4>
+            <div class="kv-grid">
+              <div class="kv-item"><span class="kv-k">${escHtml(snap.fx.rate_used_label)}</span><span class="kv-v num">${snap.fx.rate_used.toFixed(4)}</span></div>
+              <div class="kv-item"><span class="kv-k">open.er-api.com 参考</span><span class="kv-v num">${snap.fx.rate_spot_ref.toFixed(4)}</span></div>
+            </div>
+            <a class="audit-link" href="${escHtml(snap.fx.source_url)}" target="_blank" rel="noopener">↗ 汇率接口：${escHtml(snap.fx.source_url)}</a>
+          </div>
+          <div class="audit-section" style="margin-bottom:0;">
+            <h4>月报均价与出栏公告出处</h4>
+            <div class="audit-note">
+              ${Object.entries(snap.sales_data).map(([k, v]) => `<div style="margin-bottom:6px;"><strong>${COMP_LABELS[k] || k}：</strong>${escHtml(v.sales_source)}</div>`).join("")}
+            </div>
+          </div>
+        `;
+        modalBackdrop.classList.add("open");
+      }
+
+      function exportCsv() {
+        const rows = getFilteredRows();
+        if (!rows.length) return;
+        const exported = rows.map((r) => {
+          const obj = Object.assign({}, r);
+          const customCost = getActive2027Cost(r._compKey);
+          Object.keys(obj).forEach((k) => { if (k.startsWith("_")) delete obj[k]; });
+          obj["生猪业务剥离口径"] = getHogCapModeShortLabel();
+          obj["非猪业务扣减估值(亿元)"] = r._nonHogDeductYi;
+          obj["生猪业务对应市值(亿元)"] = r._hogCapYi;
+          obj["生猪市值占比(%)"] = r._hogCapRatioPct;
+          obj["企业价值EV(亿元)"] = r._hogEvYi;
+          obj["头均市值_TTM(元/头)"] = r._mcTtm;
+          obj["头均市值_2026年化(元/头)"] = r._mcAnn26;
+          obj["头均市值_2025全年(元/头)"] = r._mcFy25;
+          obj["头均EV_TTM(元/头)"] = r._evTtm;
+          obj["头均EV_2026年化(元/头)"] = r._evAnn26;
+          obj["头均EV_2025全年(元/头)"] = r._evFy25;
+          if (state.show27Cost) {
+            obj["27测算情景"] = getBaselineLabel();
+            obj["预计2027完全成本_当前情景(元/kg)"] = Number(r._baseCost27.toFixed(2));
+            if (state.showTableCustom) obj["自定2027完全成本(元/kg)"] = Number(customCost.toFixed(2));
+          }
+          if (state.show27Vol) {
+            obj["27预计出栏_当前基准(万头)"] = r._baseVol27;
+            if (state.showTableCustom) obj["27自定出栏(万头)"] = r._vol27;
+            obj["头均市值_27预计出栏(元/头)"] = r._mc27Est;
+            if (state.showTableCustom) obj["头均市值_27自定出栏(元/头)"] = r._mc27;
+            if (state.showEv) obj[state.showTableCustom ? "头均EV_27自定出栏(元/头)" : "头均EV_27预计出栏(元/头)"] = r._effEv27;
+          }
+          if (state.show27Pe) {
+            obj["27测算卖价(元/kg)"] = Number(r._price27.toFixed(2));
+            obj["27头均体重(kg/头)"] = state.weightKg2027;
+            obj["27头均盈利(元/头)"] = Math.round(r._headProfit27);
+            obj["27预计利润(亿元)"] = Number(r._profit27.toFixed(2));
+            obj["27E_PE(倍)"] = r._pe27 !== null ? Number(r._pe27.toFixed(2)) : "亏损";
+            if (state.showEv) obj["EV_除以_27利润(倍)"] = r._evProfit27 !== null ? Number(r._evProfit27.toFixed(2)) : "亏损";
+          }
+          if (!state.showEv) {
+            Object.keys(obj).forEach((k) => {
+              if (k.includes("EV") || k.includes("有息负债") || k === "货币资金(亿元)") delete obj[k];
+            });
+          }
+          return obj;
+        });
+        const headers = Object.keys(exported[0]);
+        const escapeCell = (v) => `"${String(v ?? "").replace(/"/g, '""')}"`;
+        const lines = [headers.map(escapeCell).join(",")];
+        exported.forEach((r) => lines.push(headers.map((h) => escapeCell(r[h])).join(",")));
+        const blob = new Blob(["\uFEFF" + lines.join("\r\n")], { type: "text/csv;charset=utf-8;" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = `hog_valuation_${state.basis}_${state.snapshot.run_time.slice(0, 10)}.csv`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+      }
+
+      function syncBasisButtons() {
+        document.querySelectorAll("#basisSwitch button").forEach((b) => {
+          b.classList.toggle("active", b.dataset.basis === state.basis);
+        });
+      }
+
+      function renderChartsVisibility(rows) {
+        const grid = document.getElementById("chartsGrid");
+        const btn = document.getElementById("btnToggleCharts");
+        grid.classList.toggle("hidden", state.chartsCollapsed);
+        btn.textContent = state.chartsCollapsed ? "展开图表" : "收起图表";
+        if (!state.chartsCollapsed) {
+          renderEvBarChart(rows);
+          if (state.showEv) renderStructureChart(rows);
+        }
+      }
+
+      function renderDataViewsOnly() {
+        syncEvUiVisibility();
+        const rows = getFilteredRows();
+        renderKpis();
+        renderTable(rows);
+        renderPeMatrix(rows);
+        renderChartsVisibility(rows);
+        renderInsights();
+      }
+
+      function renderAll() {
+        if (!state.snapshot) {
+          document.getElementById("metaStrip").innerHTML =
+            '<span>未检测到数据文件，请确认 data.js 或 raw_snapshot.json 与 index.html 同目录。</span>';
+          return;
+        }
+        renderMeta();
+        renderStockFilter();
+        renderHogStripPanel();
+        render2027Workbench();
+        syncBasisButtons();
+        renderDataViewsOnly();
+      }
+
+      // ── Event Bindings ──────────────────────────────────────
+      document.getElementById("basisSwitch").addEventListener("click", (e) => {
+        const btn = e.target.closest("button[data-basis]");
+        if (!btn) return;
+        state.basis = btn.dataset.basis;
+        syncBasisButtons();
+        renderDataViewsOnly();
+      });
+
+      document.getElementById("btnToggleStrip").addEventListener("click", () => {
+        state.showHogStripPanel = !state.showHogStripPanel;
+        renderHogStripPanel();
+      });
+      document.getElementById("btnCloseStrip").addEventListener("click", () => {
+        state.showHogStripPanel = false;
+        renderHogStripPanel();
+      });
+      ["btnHogModeSotp", "btnHogModeRatio", "btnHogModeRaw"].forEach((id) => {
+        document.getElementById(id).addEventListener("click", (e) => {
+          state.hogCapMode = e.target.dataset.hogMode;
+          save2027();
+          renderHogStripPanel();
+          renderDataViewsOnly();
+        });
+      });
+      document.getElementById("btnResetStrip").addEventListener("click", () => {
+        state.hogCapMode = "sotp";
+        initDefaultNonHogVal();
+        save2027();
+        renderHogStripPanel();
+        renderDataViewsOnly();
+      });
+
+      function resetSortIfInKeys(keys) {
+        if (keys.includes(state.tableSortKey)) state.tableSortKey = null;
+      }
+
+      document.getElementById("btnToggle27Vol").addEventListener("click", () => {
+        state.show27Vol = !state.show27Vol;
+        if (!state.show27Vol) {
+          if (state.basis === "p27_active") state.basis = "ttm";
+          resetSortIfInKeys(["vol27_est", "vol27_custom", "mc27_est", "mc27_custom", "ev27_custom"]);
+          if (!hasAny27Open()) state.showTableCustom = false;
+        }
+        renderAll();
+      });
+      document.getElementById("btnToggle27Cost").addEventListener("click", () => {
+        state.show27Cost = !state.show27Cost;
+        if (!state.show27Cost) {
+          resetSortIfInKeys(["cost27_est", "cost27_custom"]);
+          if (!hasAny27Open()) state.showTableCustom = false;
+        }
+        renderAll();
+      });
+      document.getElementById("btnToggle27Pe").addEventListener("click", () => {
+        state.show27Pe = !state.show27Pe;
+        if (!state.show27Pe) {
+          resetSortIfInKeys(["head_profit27", "profit27", "pe27", "ev_profit27"]);
+          if (!hasAny27Open()) state.showTableCustom = false;
+        }
+        renderAll();
+      });
+      document.getElementById("btnToggle27All").addEventListener("click", () => {
+        const next = !(state.show27Vol && state.show27Cost && state.show27Pe);
+        state.show27Vol = next;
+        state.show27Cost = next;
+        state.show27Pe = next;
+        if (!next) {
+          state.showTableCustom = false;
+          if (state.basis === "p27_active") state.basis = "ttm";
+          resetSortIfInKeys(["cost27_est", "cost27_custom", "vol27_est", "vol27_custom", "mc27_est", "mc27_custom", "ev27_custom", "head_profit27", "profit27", "pe27", "ev_profit27"]);
+        }
+        renderAll();
+      });
+      document.getElementById("btnToggleCustom").addEventListener("click", () => {
+        state.showTableCustom = !state.showTableCustom;
+        if (state.showTableCustom) {
+          if (!state.show27Vol && !state.show27Cost) {
+            state.show27Vol = true;
+            state.show27Cost = true;
+          }
+        } else {
+          resetSortIfInKeys(["cost27_custom", "vol27_custom", "mc27_custom"]);
+        }
+        renderAll();
+      });
+      document.getElementById("btnToggleCompCards").addEventListener("click", () => {
+        state.show27Cards = !state.show27Cards;
+        render2027Workbench();
+      });
+      document.getElementById("btnPresetCons").addEventListener("click", () => { initDefault2027("conservative", true); renderAll(); });
+      document.getElementById("btnPresetNeutral").addEventListener("click", () => { initDefault2027("neutral", true); renderAll(); });
+      document.getElementById("btnPresetDesign").addEventListener("click", () => { initDefault2027("design", true); renderAll(); });
+      document.getElementById("btnReset2027").addEventListener("click", () => {
+        state.weightKg2027 = 120;
+        state.useRegionalPremium = true;
+        initDefault2027("neutral", true);
+        renderAll();
+      });
+
+      function applyGlobalHogPrice(val) {
+        if (!Number.isFinite(val) || val <= 0) return;
+        state.hogPrice2027 = Number(val.toFixed(2));
+        state.customPrice2027 = {};
+        checkMatchesCurrentScenario();
+        save2027();
+        syncMacroPriceControls();
+        updateTableProfitCells(null);
+      }
+
+      document.getElementById("rngHogPrice27").addEventListener("input", (e) => applyGlobalHogPrice(parseFloat(e.target.value)));
+      document.getElementById("inpHogPrice27").addEventListener("input", (e) => applyGlobalHogPrice(parseFloat(e.target.value)));
+      document.getElementById("quickPriceBtns").addEventListener("click", (e) => {
+        const btn = e.target.closest(".qp-btn");
+        if (btn) applyGlobalHogPrice(parseFloat(btn.dataset.price));
+      });
+      document.getElementById("inpWeight27").addEventListener("input", (e) => {
+        const w = parseFloat(e.target.value);
+        if (Number.isFinite(w) && w >= 60 && w <= 200) {
+          state.weightKg2027 = Math.round(w);
+          save2027();
+          updateTableProfitCells(null);
+        }
+      });
+      document.getElementById("chkRegionalPremium").addEventListener("change", (e) => {
+        state.useRegionalPremium = e.target.checked;
+        state.customPrice2027 = {};
+        save2027();
+        syncMacroPriceControls();
+        updateTableProfitCells(null);
+      });
+
+      document.getElementById("matrixMetricSwitch").addEventListener("click", (e) => {
+        const btn = e.target.closest("button[data-metric]");
+        if (!btn) return;
+        state.matrixMetric = btn.dataset.metric;
+        document.querySelectorAll("#matrixMetricSwitch button").forEach((b) => b.classList.toggle("active", b === btn));
+        renderPeMatrix(getFilteredRows());
+      });
+      document.getElementById("btnCollapseMatrix").addEventListener("click", () => {
+        state.matrixCollapsed = !state.matrixCollapsed;
+        renderPeMatrix(getFilteredRows());
+      });
+
+      document.getElementById("btnToggleEv").addEventListener("click", () => {
+        state.showEv = !state.showEv;
+        renderDataViewsOnly();
+      });
+
+      document.getElementById("btnToggleCharts").addEventListener("click", () => {
+        state.chartsCollapsed = !state.chartsCollapsed;
+        renderChartsVisibility(getFilteredRows());
+      });
+
+      function toggleNotes() {
+        state.notesOpen = !state.notesOpen;
+        document.getElementById("notesBody").classList.toggle("hidden", !state.notesOpen);
+        document.getElementById("btnToggleNotes").setAttribute("aria-expanded", String(state.notesOpen));
+        document.getElementById("notesToggleLabel").textContent = state.notesOpen ? "收起 ▴" : "展开 ▾";
+      }
+      document.getElementById("btnToggleNotes").addEventListener("click", toggleNotes);
+      document.getElementById("btnToggleNotes").addEventListener("keydown", (e) => {
+        if (e.key === "Enter" || e.key === " ") { e.preventDefault(); toggleNotes(); }
+      });
+
+      // Stock Filter Popover
+      document.getElementById("btnStockFilter").addEventListener("click", (e) => {
+        e.stopPropagation();
+        state.stockFilterOpen = !state.stockFilterOpen;
+        renderStockFilter();
+      });
+      document.getElementById("stockFilterPopover").addEventListener("click", (e) => {
+        e.stopPropagation();
+        const btn = e.target.closest(".sf-quick-btn");
+        if (!btn || !state.snapshot) return;
+        const act = btn.dataset.sfAction;
+        const all = state.snapshot.calculated_results;
+        if (act === "all") state.selectedCodes = null;
+        else if (act === "a_only") state.selectedCodes = all.filter((r) => r["市场"] === "A股").map((r) => r["代码"]);
+        else if (act === "h_only") state.selectedCodes = all.filter((r) => r["市场"] === "H股").map((r) => r["代码"]);
+        else if (act === "no_merged") state.selectedCodes = all.filter((r) => r["市场"] !== "A+H合并").map((r) => r["代码"]);
+        else if (act === "clear") state.selectedCodes = [];
+        save2027();
+        renderStockFilter();
+        renderHogStripPanel();
+        render2027Workbench();
+        renderDataViewsOnly();
+      });
+      document.addEventListener("click", (e) => {
+        if (state.stockFilterOpen && !document.getElementById("stockFilterWrap").contains(e.target)) {
+          state.stockFilterOpen = false;
+          renderStockFilter();
+        }
+      });
+
+      // Table 3-state internal column sort
+      document.querySelector("#mainTable thead").addEventListener("click", (e) => {
+        const th = e.target.closest("th.sortable");
+        if (!th) return;
+        const key = th.dataset.sortKey;
+        const defaultDir = ASC_DEFAULT_SORT_KEYS.has(key) ? "asc" : "desc";
+        if (state.tableSortKey !== key) {
+          state.tableSortKey = key;
+          state.tableSortDir = defaultDir;
+        } else if (state.tableSortDir === defaultDir) {
+          state.tableSortDir = defaultDir === "asc" ? "desc" : "asc";
+        } else {
+          state.tableSortKey = null;
+        }
+        renderDataViewsOnly();
+      });
+      document.getElementById("btnResetSort").addEventListener("click", () => {
+        state.tableSortKey = null;
+        renderDataViewsOnly();
+      });
+
+      document.getElementById("btnExportCsv").addEventListener("click", exportCsv);
+      document.getElementById("btnGlobalAudit").addEventListener("click", openGlobalAudit);
+      document.getElementById("btnCloseModal").addEventListener("click", () => modalBackdrop.classList.remove("open"));
+      modalBackdrop.addEventListener("click", (e) => { if (e.target === modalBackdrop) modalBackdrop.classList.remove("open"); });
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") {
+          modalBackdrop.classList.remove("open");
+          if (state.stockFilterOpen) {
+            state.stockFilterOpen = false;
+            renderStockFilter();
+          }
+        }
+      });
+
+      // Init
+      if (state.snapshot) {
+        initDefaultNonHogVal();
+        initDefault2027("neutral", true, false);
+        loadSaved2027();
+        checkMatchesCurrentScenario();
+      }
+      renderAll();
+
+      if (location.protocol === "http:" || location.protocol === "https:") {
+        fetch("./raw_snapshot.json?t=" + Date.now())
+          .then((res) => (res.ok ? res.json() : null))
+          .then((fresh) => {
+            if (fresh && fresh.calculated_results && (!state.snapshot || fresh.run_time !== state.snapshot.run_time)) {
+              state.snapshot = fresh;
+              if (state.projPreset !== "custom") initDefault2027(state.projPreset, true, false);
+              renderAll();
+            }
+          })
+          .catch(() => {});
+      }
+    })();
+  </script>
+</body>
+</html>
