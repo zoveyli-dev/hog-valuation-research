@@ -1387,6 +1387,23 @@
       line-height: 1.55;
     }
 
+    .guide-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      font-size: 12.6px;
+      color: var(--ink-secondary);
+      line-height: 1.6;
+    }
+
+    .guide-list li {
+      padding-left: 12px;
+      border-left: 2px solid #cbd5e1;
+    }
+
+    .guide-list li strong { color: var(--ink); font-weight: 600; }
+
     .audit-link {
       display: block;
       margin-top: 6px;
@@ -1454,6 +1471,7 @@
         </div>
       </div>
       <div class="topbar-actions">
+        <button type="button" class="btn" id="btnUsageGuide">使用说明</button>
         <button type="button" class="btn" id="btnGlobalAudit">口径与溯源</button>
         <button type="button" class="btn btn-primary" id="btnExportCsv">导出 CSV</button>
       </div>
@@ -3383,6 +3401,51 @@
         modalBackdrop.classList.add("open");
       }
 
+      function openUsageGuide() {
+        modalTitle.textContent = "看板使用说明";
+        modalBody.innerHTML = `
+          <div class="audit-section">
+            <h4>一、1 分钟快速上手</h4>
+            <ul class="guide-list">
+              <li><strong>首屏看核心估值：</strong>覆盖牧原股份（A/H 分别计算 + A+H 合并参考）、巨星农牧、中粮家佳康、东瑞股份，集中展示生猪业务对应市值、净负债、负债率、11 月销售均价、参考完全成本、头均市值与头均 EV。</li>
+              <li><strong>切换出栏口径：</strong>左上角可自由切换 <strong>TTM / 26年化 / 25全年</strong>（开启 27 出栏后增加 <strong>27E</strong>），全页指标与图表同步重算。</li>
+              <li><strong>表内排序与固定列：</strong>点击任意列标题支持「升序 → 降序 → 恢复默认」三态排序；左右滑动时首列「标的/代码」与末列「溯源」始终固定。</li>
+              <li><strong>一键查数据溯源：</strong>点击表格任意行、柱状图柱体或右侧「溯源」，即可查看非猪业务剥离依据、主营分部表、有息负债明细、公告出处与原始 API 链接。</li>
+            </ul>
+          </div>
+
+          <div class="audit-section">
+            <h4>二、顶部工具栏功能</h4>
+            <ul class="guide-list">
+              <li><strong>选择股票：</strong>支持自由勾选对比标的，内置 <code>全选</code> / <code>仅A股</code> / <code>仅H股</code> / <code>不含A+H合并</code> / <code>清空</code> 快捷筛选，全页同步过滤。</li>
+              <li><strong>27测算（出栏 / 成本 / 利润/PE / 全开）：</strong>三项可分别独立开关；内置 <strong>保守</strong>（26年化出栏 + 现状成本 + 13.0元）、<strong>中性</strong>（预计出栏 + 稳健降本 + 14.0元）、<strong>上限</strong>（设计满产 + 最优成本 + 16.0元）三档联动情景；开启利润/PE 后支持猪价滑块、头均体重、区域溢价及 <strong>13–17 元/kg PE 敏感性矩阵</strong>。</li>
+              <li><strong>表内自定：</strong>默认关闭以保持表格清爽；开启后可直接在表内修改各企「27自定出栏」与「自定27成本」，实时联动头均估值与 PE（也可点 2027 参数栏右侧「逐企微调」微调各企卖价）。</li>
+              <li><strong>EV 与 市值(SOTP)：</strong>「EV」一键隐藏/显示净负债与 EV 相关列及杠杆图；「市值: SOTP ⚙」默认扣除非生猪业务估值计算纯养猪头均市值，可自由切换为「营收占比」或「原总市值对照」并自定义扣减额。</li>
+              <li><strong>导出 CSV：</strong>右上角可将当前筛选标的、口径与已开启的 2027 测算列导出为 Excel 兼容表格。</li>
+            </ul>
+          </div>
+
+          <div class="audit-section">
+            <h4>三、核心计算公式</h4>
+            <div class="formula-box" style="margin-bottom:0;">
+              <div><strong>生猪对应市值</strong> = <code>折合人民币总市值 − 非生猪业务估值（SOTP 扣减，顶部可调）</code></div>
+              <div><strong>头均市值</strong> = <code>生猪对应市值(亿元) ÷ 出栏量(万头) × 10,000</code></div>
+              <div><strong>头均 EV</strong> = <code>(生猪对应市值 + 有息负债 − 货币资金) ÷ 出栏量 × 10,000</code></div>
+              <div><strong>27E 纯养猪 PE</strong> = <code>生猪对应市值 ÷ 27E 纯养猪预计利润</code>（养猪业务免征企业所得税）</div>
+            </div>
+          </div>
+
+          <div class="audit-section" style="margin-bottom:0;">
+            <h4>四、数据更新与免责说明</h4>
+            <div class="audit-note">
+              <div><strong>本地独立记忆：</strong>你在页面修改的自定出栏、成本与筛选偏好仅保存在个人浏览器本地，刷新不丢失，也不会影响其他访客。</div>
+              <div style="margin-top:4px;"><strong>更新频率与免责：</strong>交易日收盘后自动刷新行情与汇率，月报/财报随公告定期更新；数据仅供研究交流，不构成任何投资建议。</div>
+            </div>
+          </div>
+        `;
+        modalBackdrop.classList.add("open");
+      }
+
       function openGlobalAudit() {
         const snap = state.snapshot;
         modalTitle.textContent = "口径说明与全局数据溯源";
@@ -3741,6 +3804,7 @@
       });
 
       document.getElementById("btnExportCsv").addEventListener("click", exportCsv);
+      document.getElementById("btnUsageGuide").addEventListener("click", openUsageGuide);
       document.getElementById("btnGlobalAudit").addEventListener("click", openGlobalAudit);
       document.getElementById("btnCloseModal").addEventListener("click", () => modalBackdrop.classList.remove("open"));
       modalBackdrop.addEventListener("click", (e) => { if (e.target === modalBackdrop) modalBackdrop.classList.remove("open"); });
