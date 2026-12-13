@@ -573,7 +573,7 @@
 
     .drawer-grid {
       display: grid;
-      grid-template-columns: repeat(4, 1fr);
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
       gap: 10px;
       margin-top: 10px;
       padding-top: 10px;
@@ -1492,7 +1492,7 @@
         <div class="popover-wrap" id="stockFilterWrap">
           <button type="button" class="chip-toggle" id="btnStockFilter" aria-expanded="false">
             <span>选择股票</span>
-            <span class="chip-count" id="stockFilterCount">6/6</span>
+            <span class="chip-count" id="stockFilterCount">7/7</span>
             <span style="font-size:10px;opacity:0.65;">▾</span>
           </button>
           <div class="stock-filter-popover hidden" id="stockFilterPopover">
@@ -1761,19 +1761,22 @@
         MUYUAN: "牧原股份",
         JUXING: "巨星农牧",
         COFCO: "中粮家佳康",
-        DONGRUI: "东瑞股份"
+        DONGRUI: "东瑞股份",
+        TANGRENSHEN: "唐人神"
       };
       const REGIONAL_PREMIUM = {
         MUYUAN: 0.0,
         JUXING: 0.8,
         COFCO: 0.0,
-        DONGRUI: 2.0
+        DONGRUI: 2.0,
+        TANGRENSHEN: 0.0
       };
       const DEFAULT_COST_2027_DESIGN = {
         MUYUAN: 10.50,
         JUXING: 11.00,
         COFCO: 11.80,
-        DONGRUI: 12.00
+        DONGRUI: 12.00,
+        TANGRENSHEN: 12.00
       };
       const SCENARIO_PRICES_2027 = {
         conservative: 13.0,
@@ -1835,6 +1838,7 @@
         if (code.includes("2714")) return "MUYUAN";
         if (code.includes("603477")) return "JUXING";
         if (code.includes("01610")) return "COFCO";
+        if (code.includes("002567")) return "TANGRENSHEN";
         return "DONGRUI";
       }
 
@@ -2682,8 +2686,13 @@
         const minEvRow = pool.reduce((a, b) => getBasisMetrics(a, state.basis).ev < getBasisMetrics(b, state.basis).ev ? a : b);
         const minMcRow = pool.reduce((a, b) => getBasisMetrics(a, state.basis).mc < getBasisMetrics(b, state.basis).mc ? a : b);
         const maxMcRow = pool.reduce((a, b) => getBasisMetrics(a, state.basis).mc > getBasisMetrics(b, state.basis).mc ? a : b);
-        const maxPriceRow = pool.reduce((a, b) => (a["2026年11月销售均价(元/kg)"] || 0) > (b["2026年11月销售均价(元/kg)"] || 0) ? a : b);
-        const minPriceRow = pool.reduce((a, b) => (a["2026年11月销售均价(元/kg)"] || 999) < (b["2026年11月销售均价(元/kg)"] || 999) ? a : b);
+        const pricePool = pool.filter((r) => r["2026年11月销售均价(元/kg)"] !== null && r["2026年11月销售均价(元/kg)"] !== undefined);
+        const maxPriceRow = pricePool.length
+          ? pricePool.reduce((a, b) => a["2026年11月销售均价(元/kg)"] > b["2026年11月销售均价(元/kg)"] ? a : b)
+          : null;
+        const minPriceRow = pricePool.length
+          ? pricePool.reduce((a, b) => a["2026年11月销售均价(元/kg)"] < b["2026年11月销售均价(元/kg)"] ? a : b)
+          : null;
 
         const myA = selectedRows.find((r) => r["代码"] === "002714.SZ");
         const myH = selectedRows.find((r) => r["代码"] === "02714.HK");
@@ -2716,9 +2725,25 @@
               <div class="kpi-sub"><strong>${escHtml(maxMcRow["简称"])}</strong> · ${maxMcRow["代码"] === minMcRow["代码"] ? `总市值 ${fmt2(maxMcRow["折合人民币总市值(亿元)"])} 亿` : `高 +${fmtInt(maxMcM.mc - minMcM.mc)} 元`}</div>
             </div>`;
 
-        const priceSub = maxPriceRow["代码"] === minPriceRow["代码"]
-          ? `10月 ${maxPriceRow["2026年10月销售均价(元/kg)"].toFixed(2)} 元`
-          : `较${escHtml(cleanStockName(minPriceRow["简称"]))} +${(maxPriceRow["2026年11月销售均价(元/kg)"] - minPriceRow["2026年11月销售均价(元/kg)"]).toFixed(2)} 元`;
+        let c3 = "";
+        if (maxPriceRow) {
+          const priceSub = maxPriceRow["代码"] === minPriceRow["代码"]
+            ? `10月 ${maxPriceRow["2026年10月销售均价(元/kg)"].toFixed(2)} 元`
+            : `较${escHtml(cleanStockName(minPriceRow["简称"]))} +${(maxPriceRow["2026年11月销售均价(元/kg)"] - minPriceRow["2026年11月销售均价(元/kg)"]).toFixed(2)} 元`;
+          c3 = `
+            <div class="kpi-cell">
+              <div class="kpi-label">11月最高销售均价</div>
+              <div class="kpi-val num">${maxPriceRow["2026年11月销售均价(元/kg)"].toFixed(2)}<span class="kpi-unit">元/kg</span></div>
+              <div class="kpi-sub"><strong>${escHtml(cleanStockName(maxPriceRow["简称"]))}</strong> · ${priceSub}</div>
+            </div>`;
+        } else {
+          c3 = `
+            <div class="kpi-cell">
+              <div class="kpi-label">11月销售均价</div>
+              <div class="kpi-val num" style="color:var(--ink-muted)">未披露</div>
+              <div class="kpi-sub"><strong>${escHtml(cleanStockName(pool[0]["简称"]))}</strong> · 月报仅披露销量与收入</div>
+            </div>`;
+        }
 
         let c4 = "";
         if (myA && myH) {
@@ -2743,11 +2768,7 @@
 
         kpiEl.innerHTML = `
           ${c12}
-          <div class="kpi-cell">
-            <div class="kpi-label">11月最高销售均价</div>
-            <div class="kpi-val num">${maxPriceRow["2026年11月销售均价(元/kg)"].toFixed(2)}<span class="kpi-unit">元/kg</span></div>
-            <div class="kpi-sub"><strong>${escHtml(cleanStockName(maxPriceRow["简称"]))}</strong> · ${priceSub}</div>
-          </div>
+          ${c3}
           ${c4}
         `;
       }
@@ -2861,7 +2882,7 @@
               <div class="tooltip-row"><span>${escHtml(shortTag)}</span><strong class="num">${fmt2(bm.vol)} 万头</strong></div>
               <div class="tooltip-row"><span>生猪头均市值</span><strong class="num">${fmtInt(bm.mc)} 元</strong></div>
               ${evRows}
-              <div class="tooltip-row"><span>11月均价</span><strong class="num">${r["2026年11月销售均价(元/kg)"].toFixed(2)} 元/kg</strong></div>
+              <div class="tooltip-row"><span>11月均价</span><strong class="num">${r["2026年11月销售均价(元/kg)"] !== null && r["2026年11月销售均价(元/kg)"] !== undefined ? r["2026年11月销售均价(元/kg)"].toFixed(2) + " 元/kg" : "月报未披露"}</strong></div>
             `);
           });
           el.addEventListener("mousemove", moveTooltip);
@@ -2984,8 +3005,9 @@
           const p11 = r["2026年11月销售均价(元/kg)"];
           const p10 = r["2026年10月销售均价(元/kg)"];
           const mom = r["11月均价环比(%)"];
-          const momSign = mom > 0 ? "+" : "";
-          const momCls = mom > 0 ? "txt-neg" : "txt-pos";
+          const hasPrice = p11 !== null && p11 !== undefined;
+          const momSign = (mom ?? 0) > 0 ? "+" : "";
+          const momCls = (mom ?? 0) > 0 ? "txt-neg" : "txt-pos";
 
           const sd = state.snapshot.sales_data[r._compKey];
           const baseCost27 = r._baseCost27;
@@ -3048,9 +3070,10 @@
               <td class="num td-muted col-ev ${evHiddenCls}">${fmt2(r["净有息负债(亿元)"])}</td>
               <td class="num ${debtRatioCls}">${r["资产负债率(%)"].toFixed(1)}%</td>
               <td class="num td-muted col-ev ${evHiddenCls}" title="生猪对应市值 + 净有息负债">${fmt2(r._hogEvYi)}</td>
-              <td class="num" title="${escHtml(r["均价口径"])} · 10月 ${p10.toFixed(2)} 元/kg">
-                <div class="cell-main">${p11.toFixed(2)}</div>
-                <div class="cell-sub ${momCls}">${momSign}${mom.toFixed(1)}%</div>
+              <td class="num" title="${hasPrice ? `${escHtml(r["均价口径"])} · 10月 ${p10.toFixed(2)} 元/kg` : escHtml(r["均价口径"])}">
+                ${hasPrice
+                  ? `<div class="cell-main">${p11.toFixed(2)}</div><div class="cell-sub ${momCls}">${momSign}${mom.toFixed(1)}%</div>`
+                  : `<div class="cell-main" style="color:var(--ink-muted);font-weight:500;">未披露</div><div class="cell-sub">仅披露收入</div>`}
               </td>
               <td class="num" title="${escHtml(r["参考完全成本"])}">
                 <div class="cell-main" style="color:var(--ink-secondary)">${escHtml(costShort)}</div>
@@ -3211,15 +3234,23 @@
         const items = [];
         const teaserParts = [];
 
-        const maxP = selected.reduce((a, b) => a["2026年11月销售均价(元/kg)"] > b["2026年11月销售均价(元/kg)"] ? a : b);
-        const minP = selected.reduce((a, b) => a["2026年11月销售均价(元/kg)"] < b["2026年11月销售均价(元/kg)"] ? a : b);
-        if (maxP["代码"] !== minP["代码"]) {
-          const diffP = (maxP["2026年11月销售均价(元/kg)"] - minP["2026年11月销售均价(元/kg)"]).toFixed(2);
-          items.push(`<li><strong>11 月均价分化：</strong>${escHtml(cleanStockName(maxP["简称"]))}（${maxP["2026年11月销售均价(元/kg)"].toFixed(2)} 元/kg）高于 ${escHtml(cleanStockName(minP["简称"]))}（${minP["2026年11月销售均价(元/kg)"].toFixed(2)} 元/kg）约 <strong class="num">+${diffP} 元/kg</strong>。</li>`);
-          teaserParts.push(`均价差 +${diffP} 元/kg`);
-        } else {
-          items.push(`<li><strong>${escHtml(cleanStockName(maxP["简称"]))} 11 月均价 ${maxP["2026年11月销售均价(元/kg)"].toFixed(2)} 元/kg：</strong>参考成本 ${escHtml(shortCostLabel(maxP["参考完全成本"]))}，公斤价差约 <strong class="num">${maxP["11月公斤价差_均价减成本(元/kg)"]?.toFixed(2) ?? "-"} 元/kg</strong>。</li>`);
-          teaserParts.push(`11月均价 ${maxP["2026年11月销售均价(元/kg)"].toFixed(2)} 元/kg`);
+        const priced = selected.filter((r) => r["2026年11月销售均价(元/kg)"] !== null && r["2026年11月销售均价(元/kg)"] !== undefined);
+        if (priced.length > 0) {
+          const maxP = priced.reduce((a, b) => a["2026年11月销售均价(元/kg)"] > b["2026年11月销售均价(元/kg)"] ? a : b);
+          const minP = priced.reduce((a, b) => a["2026年11月销售均价(元/kg)"] < b["2026年11月销售均价(元/kg)"] ? a : b);
+          if (maxP["代码"] !== minP["代码"]) {
+            const diffP = (maxP["2026年11月销售均价(元/kg)"] - minP["2026年11月销售均价(元/kg)"]).toFixed(2);
+            items.push(`<li><strong>11 月均价分化：</strong>${escHtml(cleanStockName(maxP["简称"]))}（${maxP["2026年11月销售均价(元/kg)"].toFixed(2)} 元/kg）高于 ${escHtml(cleanStockName(minP["简称"]))}（${minP["2026年11月销售均价(元/kg)"].toFixed(2)} 元/kg）约 <strong class="num">+${diffP} 元/kg</strong>。</li>`);
+            teaserParts.push(`均价差 +${diffP} 元/kg`);
+          } else {
+            items.push(`<li><strong>${escHtml(cleanStockName(maxP["简称"]))} 11 月均价 ${maxP["2026年11月销售均价(元/kg)"].toFixed(2)} 元/kg：</strong>参考成本 ${escHtml(shortCostLabel(maxP["参考完全成本"]))}，公斤价差约 <strong class="num">${maxP["11月公斤价差_均价减成本(元/kg)"]?.toFixed(2) ?? "-"} 元/kg</strong>。</li>`);
+            teaserParts.push(`11月均价 ${maxP["2026年11月销售均价(元/kg)"].toFixed(2)} 元/kg`);
+          }
+        }
+        const trs = byCode["002567.SZ"];
+        if (trs) {
+          const trsM = getBasisMetrics(trs, state.basis);
+          items.push(`<li><strong>唐人神（002567.SZ）饲料主业与仔猪结构提示：</strong>2025年饲料营收占比达 60%（毛利近 10 亿），SOTP 扣减非猪估值后生猪对应市值 ${fmt2(trs._hogCapYi)} 亿（${escHtml(shortTag)}头均市值 ${fmtInt(trsM.mc)} 元${state.showEv ? `、头均 EV ${fmtInt(trsM.ev)} 元` : ""}）；同时 2026.1-11 出栏中仔猪占比达 <strong>34.1%</strong>，且负债率 ${trs["资产负债率(%)"].toFixed(1)}%，对比头均估值时需兼顾出栏结构与杠杆。</li>`);
         }
 
         if (cf) {
@@ -3291,7 +3322,7 @@
         const mom = r["11月均价环比(%)"];
         const spread = r["11月公斤价差_均价减成本(元/kg)"];
         const spreadHtml = spread === null || spread === undefined
-          ? '<span style="color:var(--ink-muted)">未公开精确成本</span>'
+          ? `<span style="color:var(--ink-muted)">${p11 === null || p11 === undefined ? "月报未披露公斤均价" : "未公开精确成本"}</span>`
           : `<span class="${spread < 0 ? 'txt-neg' : 'txt-pos'} num">${spread > 0 ? '+' : ''}${spread.toFixed(2)} 元/kg</span>`;
 
         modalTitle.textContent = `溯源审计 · ${r["简称"]}（${r["代码"]}）`;
@@ -3359,8 +3390,8 @@
           <div class="audit-section">
             <h4>② 销售均价与公斤价差</h4>
             <div class="kv-grid">
-              <div class="kv-item"><span class="kv-k">11月销售均价</span><span class="kv-v num">${p11.toFixed(2)} 元/kg</span></div>
-              <div class="kv-item"><span class="kv-k">10月 / 环比</span><span class="kv-v num">${p10.toFixed(2)} 元 · ${mom > 0 ? '+' : ''}${mom.toFixed(2)}%</span></div>
+              <div class="kv-item"><span class="kv-k">11月销售均价</span><span class="kv-v num">${p11 !== null && p11 !== undefined ? p11.toFixed(2) + " 元/kg" : "月报未披露"}</span></div>
+              <div class="kv-item"><span class="kv-k">10月 / 环比</span><span class="kv-v num">${p10 !== null && p10 !== undefined && mom !== null && mom !== undefined ? `${p10.toFixed(2)} 元 · ${mom > 0 ? "+" : ""}${mom.toFixed(2)}%` : escHtml(r["均价口径"])}</span></div>
               <div class="kv-item"><span class="kv-k">参考完全成本</span><span class="kv-v">${escHtml(r["参考完全成本"])}</span></div>
               <div class="kv-item"><span class="kv-k">11月公斤价差</span><span class="kv-v">${spreadHtml}</span></div>
             </div>
@@ -3407,7 +3438,7 @@
           <div class="audit-section">
             <h4>一、1 分钟快速上手</h4>
             <ul class="guide-list">
-              <li><strong>首屏看核心估值：</strong>覆盖牧原股份（A/H 分别计算 + A+H 合并参考）、巨星农牧、中粮家佳康、东瑞股份，集中展示生猪业务对应市值、净负债、负债率、11 月销售均价、参考完全成本、头均市值与头均 EV。</li>
+              <li><strong>首屏看核心估值：</strong>覆盖牧原股份（A/H 分别计算 + A+H 合并参考）、巨星农牧、中粮家佳康、东瑞股份、唐人神，集中展示生猪业务对应市值、净负债、负债率、11 月销售均价、参考完全成本、头均市值与头均 EV。</li>
               <li><strong>切换出栏口径：</strong>左上角可自由切换 <strong>TTM / 26年化 / 25全年</strong>（开启 27 出栏后增加 <strong>27E</strong>），全页指标与图表同步重算。</li>
               <li><strong>表内排序与固定列：</strong>点击任意列标题支持「升序 → 降序 → 恢复默认」三态排序；左右滑动时首列「标的/代码」与末列「溯源」始终固定。</li>
               <li><strong>一键查数据溯源：</strong>点击表格任意行、柱状图柱体或右侧「溯源」，即可查看非猪业务剥离依据、主营分部表、有息负债明细、公告出处与原始 API 链接。</li>

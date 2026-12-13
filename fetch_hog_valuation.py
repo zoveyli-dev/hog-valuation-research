@@ -65,7 +65,7 @@ def get_fx_rate() -> dict:
 
 
 def get_quotes() -> tuple[dict, str]:
-    secids = "0.002714,116.02714,1.603477,116.01610,0.001201"
+    secids = "0.002714,116.02714,1.603477,116.01610,0.001201,0.002567"
     hosts = ["https://push2.eastmoney.com", "https://push2delay.eastmoney.com"]
     last_err = None
     data = None
@@ -366,6 +366,31 @@ SALES_DATA = {
         "purity_note": "高纯度供港+大湾区生猪养殖企业（11月均价10.96元/kg高于全国）",
         "sales_source": "东瑞股份《2025年12月/2026年10-11月生猪销售简报》及机构调研纪要（巨潮资讯网/深交所公告）",
     },
+    "TANGRENSHEN": {
+        "vol_2025_full": 533.25,        # 2025年全年累计生猪销量（商品猪507.52万头+仔猪25.73万头）
+        "vol_2025_12": 49.46,           # 2025年12月生猪销量（商品猪45.74万头+仔猪3.72万头）
+        "vol_2026_1_11": 516.88,        # 2026年1-11月累计生猪销量（商品猪340.39万头+仔猪176.49万头；11月57.75万头）
+        "avg_price_2026_11": None,      # 官方月度简报仅披露销量(57.75万头)与销售收入(4.43亿元)，未披露公斤均价
+        "avg_price_2026_10": None,      # 10月销量49.95万头、收入4.15亿元
+        "avg_price_label": "月报未披露公斤均价（11月销量57.75万头/收入4.43亿元，其中仔猪23.98万头占41.5%）",
+        "cost_mid_cny_kg": 12.80,       # 2025Q3公司+农户完全成本约13.3元/kg，2026自有仔猪自给率提升、目标约12.6元/kg，现状中枢参考12.8元/kg
+        "cost_ref": "约12.6-13.0元/kg（2026目标约12.6，25Q3约13.3）",
+        "cost_2027_cons": 12.80,        # 保守情景：维持2026现状约12.80元/kg
+        "cost_2027_cons_note": "保守情景：不给额外降本假设，维持2026年约12.80元/kg完全成本现状",
+        "cost_2027_est": 12.40,         # 中性情景：兑现并略优于公司12.6元/kg目标
+        "cost_2027_est_note": "2026年自有仔猪基本自给、母猪PSY约30，中性情景兑现并略优于公司12.6元/kg目标至12.40元/kg",
+        "cost_2027_design": 12.00,      # 上限情景：满产摊薄折旧+100%自有仔猪育肥
+        "cost_2027_design_note": "650万头满产摊薄固定折旧与期间费用，叠加自有仔猪全育肥压降至12.00元/kg",
+        "cap_2027_design": 650.0,       # 2027上限出栏（湖南/广东/广西/海南产能全开）
+        "cap_2027_design_note": "母猪产能利用率90%+、PSY约30，中长期规划1,000万头，2027满产上限按650万头测算",
+        "cap_2027_est": 580.0,          # 2027中性预计出栏（2026年化564万头温和增长并提升肥猪占比）
+        "cap_2027_est_note": "2026年化出栏564万头（含仔猪占比34%），中性情景随猪价修复温和增至580万头并提高肥猪出栏比重",
+        "non_hog_val_yi": 25.0,         # SOTP非猪业务估值扣减：饲料(25年营收145亿/毛利9.95亿)+肉品(营收13.7亿/毛利0.89亿)+动保，保守扣减25亿
+        "hog_rev_ratio_pct": 34.25,     # 2025年报生猪家禽营收82.94亿÷总营收242.15亿=34.25%（26H1为24.93%）
+        "non_hog_note": "拥有规模庞大的饲料主业（2025年营收145.33亿、毛利9.95亿；26H1营收75.09亿、毛利4.55亿）+肉类产品（2025年毛利0.89亿、26H1毛利0.59亿）+动保；按饲料+肉品独立盈利能力保守SOTP扣减25.0亿元（占总市值约43.5%）",
+        "purity_note": "饲料+生猪养殖+肉品一体化（2026年1-11月出栏中仔猪占34.1%，头均市值需结合仔猪占比与高负债综合评估）",
+        "sales_source": "唐人神《2025年12月/2026年10-11月生猪销售简报》及《2026年三季报》（巨潮资讯网/深交所公告）",
+    },
 }
 
 
@@ -391,6 +416,7 @@ def main():
             "JUXING": get_a_balance_sheet("SH603477"),
             "COFCO": get_hk_01610_balance_sheet(),
             "DONGRUI": get_a_balance_sheet("SZ001201"),
+            "TANGRENSHEN": get_a_balance_sheet("SZ002567"),
         }
 
         seg_map = {
@@ -398,6 +424,7 @@ def main():
             "JUXING": get_a_segments("SH603477"),
             "COFCO": get_cofco_segments(),
             "DONGRUI": get_a_segments("SZ001201"),
+            "TANGRENSHEN": get_a_segments("SZ002567"),
         }
 
     hkd_to_cny = fx["rate_used"]
@@ -411,6 +438,7 @@ def main():
         ("603477.SH", "巨星农牧(A股)", "JUXING", "A股单市场口径"),
         ("01610.HK", "中粮家佳康(H股)", "COFCO", "H股单市场口径(港币折人民币)"),
         ("001201.SZ", "东瑞股份(A股)", "DONGRUI", "A股单市场口径"),
+        ("002567.SZ", "唐人神(A股)", "TANGRENSHEN", "A股单市场口径"),
     ]
 
     results = []
@@ -426,9 +454,9 @@ def main():
 
         p11 = sales["avg_price_2026_11"]
         p10 = sales["avg_price_2026_10"]
-        p_mom = round((p11 - p10) / p10 * 100.0, 2) if p10 else 0.0
+        p_mom = round((p11 - p10) / p10 * 100.0, 2) if (p11 is not None and p10) else None
         cost_mid = sales["cost_mid_cny_kg"]
-        spread_11 = round(p11 - cost_mid, 2) if cost_mid is not None else None
+        spread_11 = round(p11 - cost_mid, 2) if (p11 is not None and cost_mid is not None) else None
 
         if key == "MUYUAN_AH":
             qa = quotes["002714.SZ"]
