@@ -150,6 +150,23 @@
       color: #ffffff;
     }
 
+    .btn-refresh-ok {
+      border-color: #a7f3d0;
+      background: #ecfdf5;
+      color: #047857;
+    }
+
+    .btn-refresh-err {
+      border-color: #fecaca;
+      background: #fef2f2;
+      color: #b91c1c;
+    }
+
+    .btn:disabled {
+      opacity: 0.65;
+      cursor: wait;
+    }
+
     /* ── Unified Single-Row Toolbar ────────────────────────── */
     .toolbar {
       background: var(--surface);
@@ -1471,6 +1488,7 @@
         </div>
       </div>
       <div class="topbar-actions">
+        <button type="button" class="btn" id="btnRefreshQuotes" title="拉取当前盘中最新股价与汇率，实时重算全表头均市值、EV 与 PE">↻ 刷新股价</button>
         <button type="button" class="btn" id="btnUsageGuide">使用说明</button>
         <button type="button" class="btn" id="btnGlobalAudit">口径与溯源</button>
         <button type="button" class="btn btn-primary" id="btnExportCsv">导出 CSV</button>
@@ -1818,6 +1836,7 @@
         matrixCollapsed: false,
         chartsCollapsed: false,
         notesOpen: false,
+        liveUpdatedAt: null,
         selectedCodes: null,
         stockFilterOpen: false,
         tableSortKey: null,
@@ -2403,9 +2422,12 @@
         const snap = state.snapshot;
         const fx = snap.fx;
         const quoteTimes = Object.values(snap.quotes).map((q) => q.quote_time).sort();
-        const latestQuoteDate = quoteTimes.length ? quoteTimes[quoteTimes.length - 1].slice(0, 10) : "-";
+        const latestQuoteTime = quoteTimes.length ? quoteTimes[quoteTimes.length - 1] : "-";
+        const timeLabel = state.liveUpdatedAt
+          ? `盘中实时 <strong>${escHtml(latestQuoteTime.slice(5, 16))}</strong>`
+          : `行情 <strong>${escHtml(latestQuoteTime.slice(0, 10))}</strong>`;
         document.getElementById("metaStrip").innerHTML = `
-          <span><span class="status-dot"></span>收盘 <strong>${escHtml(latestQuoteDate)}</strong></span>
+          <span><span class="status-dot"></span>${timeLabel}</span>
           <span>汇率 <strong class="num">1 HKD = ${fx.rate_used.toFixed(4)} CNY</strong></span>
           <span>财报 <strong>26Q3 / 中粮26H1</strong></span>
           <span>月报 <strong>2026年11月</strong></span>
@@ -3059,13 +3081,24 @@
             ? "A+H 合并参考"
             : (r["财报截止日"] === "2026-06-30" ? `${r["代码"]} · 26H1` : r["代码"]);
 
+          const qInfo = state.snapshot.quotes[r["代码"]];
+          let pctHtml = "";
+          if (qInfo && Number.isFinite(Number(qInfo.pct_chg))) {
+            const pc = Number(qInfo.pct_chg);
+            const pCls = pc > 0.005 ? "txt-neg" : (pc < -0.005 ? "txt-pos" : "");
+            pctHtml = `<div class="cell-sub ${pCls}">${pc > 0 ? "+" : ""}${pc.toFixed(2)}%</div>`;
+          }
+
           return `
             <tr class="${isRef ? 'row-ref' : ''}" data-idx="${idx}" data-code="${escHtml(r["代码"])}">
               <td>
                 <div class="stock-row">${getMarketBadge(r["市场"])}<span>${escHtml(cleanStockName(r["简称"]))}</span></div>
                 <div class="stock-sub num">${escHtml(codeSub)}</div>
               </td>
-              <td class="num td-muted" title="${escHtml(r["最新价"])}">${escHtml(formatCompactPrice(r["最新价"]))}</td>
+              <td class="num td-muted" title="${escHtml(r["最新价"])}">
+                <div>${escHtml(formatCompactPrice(r["最新价"]))}</div>
+                ${pctHtml}
+              </td>
               <td class="num td-muted">${fmt2(r["折合人民币总市值(亿元)"])}</td>
               <td class="num" title="${escHtml(r["非猪业务剥离依据"] || r["业务纯度说明"])}">
                 <div class="cell-main">${fmt2(r._hogCapYi)}</div>
@@ -3461,6 +3494,7 @@
               <li><strong>27测算（出栏 / 成本 / 利润/PE / 全开）：</strong>三项可分别独立开关；内置 <strong>保守</strong>（26年化出栏 + 现状成本 + 13.0元）、<strong>中性</strong>（预计出栏 + 稳健降本 + 14.0元）、<strong>上限</strong>（设计满产 + 最优成本 + 16.0元）三档联动情景；开启利润/PE 后支持猪价滑块、头均体重、区域溢价及 <strong>13–17 元/kg PE 敏感性矩阵</strong>。</li>
               <li><strong>表内自定：</strong>默认关闭以保持表格清爽；开启后可直接在表内修改各企「27自定出栏」与「自定27成本」，实时联动头均估值与 PE（也可点 2027 参数栏右侧「逐企微调」微调各企卖价）。</li>
               <li><strong>EV 与 市值(SOTP)：</strong>「EV」一键隐藏/显示净负债与 EV 相关列及杠杆图；「市值: SOTP ⚙」默认扣除非生猪业务估值计算纯养猪头均市值，可自由切换为「营收占比」或「原总市值对照」并自定义扣减额。</li>
+              <li><strong>刷新股价（右上角）：</strong>盘中点击 <code>↻ 刷新股价</code> 可直接拉取最新 A/H 股实时价格、涨跌幅与港币汇率，1 秒内重算全页头均市值、头均 EV 与 27E PE。</li>
               <li><strong>导出 CSV：</strong>右上角可将当前筛选标的、口径与已开启的 2027 测算列导出为 Excel 兼容表格。</li>
             </ul>
           </div>
@@ -3843,6 +3877,99 @@
         renderDataViewsOnly();
       });
 
+      function applyLiveQuotesPayload(payload) {
+        if (!state.snapshot || !payload || !payload.quotes) return 0;
+        const snap = state.snapshot;
+        let updated = 0;
+
+        if (Number.isFinite(Number(payload.fx_rate)) && Number(payload.fx_rate) > 0.5) {
+          snap.fx.rate_used = Number(payload.fx_rate);
+          snap.fx.rate_spot_ref = Number(payload.fx_rate);
+        }
+        const fx = snap.fx.rate_used;
+
+        Object.entries(payload.quotes).forEach(([code, lq]) => {
+          const existing = snap.quotes[code];
+          if (!existing || !Number.isFinite(Number(lq.price)) || Number(lq.price) <= 0) return;
+          existing.price = Number(lq.price);
+          existing.pct_chg = Number.isFinite(Number(lq.pct_chg)) ? Number(lq.pct_chg) : existing.pct_chg;
+          existing.mkt_cap_orig = existing.price * existing.total_shares;
+          if (lq.quote_time) existing.quote_time = lq.quote_time;
+          updated += 1;
+        });
+
+        if (updated === 0) return 0;
+
+        snap.calculated_results.forEach((row) => {
+          const code = row["代码"];
+          if (code === "002714.SZ+02714.HK") {
+            const qa = snap.quotes["002714.SZ"];
+            const qh = snap.quotes["02714.HK"];
+            if (qa && qh) {
+              const hShares = qh.float_shares;
+              const aShares = qa.total_shares - hShares;
+              const capCny = aShares * qa.price + hShares * qh.price * fx;
+              row["最新价"] = `A:${qa.price.toFixed(2)}CNY / H:${qh.price.toFixed(2)}HKD`;
+              row["原币总市值"] = `${(capCny / 1e8).toFixed(2)}亿CNY`;
+              row["折合人民币总市值(亿元)"] = Number((capCny / 1e8).toFixed(2));
+              row["行情更新时间"] = qa.quote_time;
+            }
+          } else {
+            const q = snap.quotes[code];
+            if (q) {
+              const capCny = q.currency === "HKD" ? q.mkt_cap_orig * fx : q.mkt_cap_orig;
+              row["最新价"] = q.price < 5 ? `${q.price.toFixed(3)} ${q.currency}` : `${q.price.toFixed(2)} ${q.currency}`;
+              row["原币总市值"] = `${(q.mkt_cap_orig / 1e8).toFixed(2)}亿${q.currency}`;
+              row["折合人民币总市值(亿元)"] = Number((capCny / 1e8).toFixed(2));
+              row["行情更新时间"] = q.quote_time;
+            }
+          }
+        });
+
+        snap.run_time = payload.fetched_at || snap.run_time;
+        state.liveUpdatedAt = payload.fetched_at || new Date().toTimeString().slice(0, 8);
+        renderAll();
+        return updated;
+      }
+
+      async function handleRefreshQuotes() {
+        const btn = document.getElementById("btnRefreshQuotes");
+        if (!btn || btn.disabled) return;
+        const origText = "↻ 刷新股价";
+        btn.disabled = true;
+        btn.classList.remove("btn-refresh-ok", "btn-refresh-err");
+        btn.textContent = "刷新中...";
+
+        try {
+          if (location.protocol === "file:") {
+            throw new Error("LOCAL_FILE");
+          }
+          const resp = await fetch("./api/quotes?t=" + Date.now(), { cache: "no-store" });
+          if (!resp.ok) throw new Error(`HTTP_${resp.status}`);
+          const payload = await resp.json();
+          if (!payload || !payload.ok) throw new Error(payload?.error || "API_ERROR");
+          const count = applyLiveQuotesPayload(payload);
+          if (count <= 0) throw new Error("NO_QUOTES");
+          const hhmm = String(payload.fetched_at || "").slice(11, 16) || "已刷新";
+          btn.classList.add("btn-refresh-ok");
+          btn.textContent = `✓ 已更新 ${hhmm}`;
+          setTimeout(() => {
+            btn.classList.remove("btn-refresh-ok");
+            btn.textContent = origText;
+          }, 3500);
+        } catch (err) {
+          btn.classList.add("btn-refresh-err");
+          btn.textContent = err && err.message === "LOCAL_FILE" ? "需线上访问刷新" : "刷新失败，请重试";
+          setTimeout(() => {
+            btn.classList.remove("btn-refresh-err");
+            btn.textContent = origText;
+          }, 3000);
+        } finally {
+          btn.disabled = false;
+        }
+      }
+
+      document.getElementById("btnRefreshQuotes").addEventListener("click", handleRefreshQuotes);
       document.getElementById("btnExportCsv").addEventListener("click", exportCsv);
       document.getElementById("btnUsageGuide").addEventListener("click", openUsageGuide);
       document.getElementById("btnGlobalAudit").addEventListener("click", openGlobalAudit);
