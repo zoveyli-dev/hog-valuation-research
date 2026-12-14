@@ -20,6 +20,8 @@ TZ_CN = datetime.timezone(datetime.timedelta(hours=8))
 def fetch_json(url: str, retries: int = 5) -> dict:
     for i in range(retries):
         try:
+            if i > 0:
+                time.sleep(0.9 * i)
             req = urllib.request.Request(
                 url,
                 headers={
@@ -30,11 +32,14 @@ def fetch_json(url: str, retries: int = 5) -> dict:
                 },
             )
             with urllib.request.urlopen(req, timeout=15) as resp:
-                return json.loads(resp.read().decode("utf-8", errors="replace"))
+                raw = resp.read().decode("utf-8", errors="replace").strip()
+                if not raw:
+                    raise ValueError("Empty response body")
+                return json.loads(raw)
         except Exception:
             if i == retries - 1:
                 raise
-            time.sleep(0.8 * (i + 1))
+            time.sleep(0.6)
 
 
 def get_fx_rate() -> dict:
@@ -65,7 +70,7 @@ def get_fx_rate() -> dict:
 
 
 def get_quotes() -> tuple[dict, str]:
-    secids = "0.002714,116.02714,1.603477,116.01610,0.001201,0.002567"
+    secids = "0.002714,116.02714,1.603477,116.01610,0.001201,0.002567,0.000876"
     hosts = ["https://push2.eastmoney.com", "https://push2delay.eastmoney.com"]
     last_err = None
     data = None
@@ -391,15 +396,46 @@ SALES_DATA = {
         "purity_note": "饲料+生猪养殖+肉品一体化（2026年1-11月出栏中仔猪占34.1%，头均市值需结合仔猪占比与高负债综合评估）",
         "sales_source": "唐人神《2025年12月/2026年10-11月生猪销售简报》及《2026年三季报》（巨潮资讯网/深交所公告）",
     },
+    "NEWHOPE": {
+        "vol_2025_full": 1379.02,       # 2025年年报披露肥猪/商品猪销量1379.02万头（另售仔猪375.52万头，合计1754.55万头；为与2026商品猪口径一致采用商品猪口径）
+        "vol_2025_12": 142.18,          # 2025年12月总销量180.89万头，按2025全年商品猪占比78.6%折算商品猪约142.18万头
+        "vol_2026_1_11": 1315.87,       # 2026年1-11月累计商品猪销量1315.87万头（11月商品猪119.40万头、10月128.69万头）
+        "avg_price_2026_11": 8.89,      # 2026年11月商品猪销售均价（元/kg，环比-6.81%）
+        "avg_price_2026_10": 9.54,      # 2026年10月商品猪销售均价（元/kg）
+        "avg_price_label": "商品猪销售均价",
+        "cost_mid_cny_kg": 12.10,       # 2026H1运营场线平均完全成本约12.09元/kg（10月现金成本10.6元/kg，优秀纵队11.6-11.7元/kg）
+        "cost_ref": "约12.1元/kg（26H1运营场线12.09，10月现金成本10.6）",
+        "cost_2027_cons": 12.10,        # 保守情景：维持2026运营场线完全成本约12.10元/kg
+        "cost_2027_cons_note": "保守情景：不给额外降本假设，维持2026年运营场线约12.10元/kg完全成本现状",
+        "cost_2027_est": 11.60,         # 中性情景：随低效场线关停向2026下半年优秀纵队11.6-11.7元/kg靠拢
+        "cost_2027_est_note": "2026年下半年部分优秀纵队已降至11.6-11.7元/kg，中性情景按全线向11.60元/kg靠拢测算",
+        "cost_2027_design": 11.20,      # 上限情景：满产摊薄折旧+持续降本至11.20元/kg
+        "cost_2027_design_note": "1,600万头产能释放摊薄固定及闲置折旧，叠加料肉比优化压降至11.20元/kg",
+        "cap_2027_design": 1600.0,      # 2027上限出栏（已建成栏舍满产释放上限）
+        "cap_2027_design_note": "2025年总出栏曾达1,755万头，按现有高标准场线满产利用率测算商品猪上限约1,600万头",
+        "cap_2027_est": 1350.0,         # 2027中性出栏（公司明确2027能繁与出栏较2026进一步主动调减）
+        "cap_2027_est_note": "公司公开表态2027年能繁母猪与生猪出栏较2026年（年化1,435万头）进一步主动调减、重质轻量，中性按1,350万头测算",
+        "non_hog_val_yi": 160.0,        # SOTP非猪估值：国内第一大饲料主业(25年营收760亿/毛利38.8亿；26H1毛利21.7亿)+民生银行等长股投(账面318亿)，保守扣减160亿
+        "hog_rev_ratio_pct": 26.70,     # 2025年报猪产业营收285.29亿÷总营收1068.57亿=26.70%（26H1为23.28%）
+        "non_hog_note": "国内第一大饲料企业（2025年饲料营收760.19亿、毛利38.77亿；26H1毛利21.69亿）+长期股权投资账面318.02亿（主要为民生银行等）；保守按SOTP扣减非猪业务股权估值160.0亿元（占总市值约45.3%），可在顶部自由微调",
+        "purity_note": "饲料龙头+生猪养殖+民生银行参股（26Q3净有息负债481.5亿，头均EV显著高于头均市值）",
+        "sales_source": "新希望《2025年年报》《2025年12月/2026年10-11月生猪销售情况简报》及《2026年三季报》（巨潮资讯网/深交所公告，2026年采用商品猪口径）",
+    },
 }
 
 
 def main():
     use_local = "--local" in sys.argv
     existing_snap_path = os.path.join(OUT_DIR, "raw_snapshot.json")
-    if use_local and os.path.exists(existing_snap_path):
-        with open(existing_snap_path, "r", encoding="utf-8") as fh:
-            prev = json.load(fh)
+    prev = None
+    if os.path.exists(existing_snap_path):
+        try:
+            with open(existing_snap_path, "r", encoding="utf-8") as fh:
+                prev = json.load(fh)
+        except Exception:
+            prev = None
+
+    if use_local and prev:
         run_time = datetime.datetime.now(TZ_CN).strftime("%Y-%m-%d %H:%M:%S")
         fx = prev["fx"]
         quotes = prev["quotes"]
@@ -411,20 +447,31 @@ def main():
         fx = get_fx_rate()
         quotes, quote_url = get_quotes()
 
+        def safe_fetch(fn, arg, cache_bucket, key):
+            time.sleep(0.25)
+            try:
+                return fn(arg) if arg is not None else fn()
+            except Exception:
+                if prev and prev.get(cache_bucket, {}).get(key):
+                    return prev[cache_bucket][key]
+                raise
+
         bs_map = {
-            "MUYUAN": get_a_balance_sheet("SZ002714"),
-            "JUXING": get_a_balance_sheet("SH603477"),
-            "COFCO": get_hk_01610_balance_sheet(),
-            "DONGRUI": get_a_balance_sheet("SZ001201"),
-            "TANGRENSHEN": get_a_balance_sheet("SZ002567"),
+            "MUYUAN": safe_fetch(get_a_balance_sheet, "SZ002714", "balance_sheets", "MUYUAN"),
+            "JUXING": safe_fetch(get_a_balance_sheet, "SH603477", "balance_sheets", "JUXING"),
+            "COFCO": safe_fetch(get_hk_01610_balance_sheet, None, "balance_sheets", "COFCO"),
+            "DONGRUI": safe_fetch(get_a_balance_sheet, "SZ001201", "balance_sheets", "DONGRUI"),
+            "TANGRENSHEN": safe_fetch(get_a_balance_sheet, "SZ002567", "balance_sheets", "TANGRENSHEN"),
+            "NEWHOPE": safe_fetch(get_a_balance_sheet, "SZ000876", "balance_sheets", "NEWHOPE"),
         }
 
         seg_map = {
-            "MUYUAN": get_a_segments("SZ002714"),
-            "JUXING": get_a_segments("SH603477"),
+            "MUYUAN": safe_fetch(get_a_segments, "SZ002714", "segments", "MUYUAN"),
+            "JUXING": safe_fetch(get_a_segments, "SH603477", "segments", "JUXING"),
             "COFCO": get_cofco_segments(),
-            "DONGRUI": get_a_segments("SZ001201"),
-            "TANGRENSHEN": get_a_segments("SZ002567"),
+            "DONGRUI": safe_fetch(get_a_segments, "SZ001201", "segments", "DONGRUI"),
+            "TANGRENSHEN": safe_fetch(get_a_segments, "SZ002567", "segments", "TANGRENSHEN"),
+            "NEWHOPE": safe_fetch(get_a_segments, "SZ000876", "segments", "NEWHOPE"),
         }
 
     hkd_to_cny = fx["rate_used"]
@@ -439,6 +486,7 @@ def main():
         ("01610.HK", "中粮家佳康(H股)", "COFCO", "H股单市场口径(港币折人民币)"),
         ("001201.SZ", "东瑞股份(A股)", "DONGRUI", "A股单市场口径"),
         ("002567.SZ", "唐人神(A股)", "TANGRENSHEN", "A股单市场口径"),
+        ("000876.SZ", "新希望(A股)", "NEWHOPE", "A股单市场口径"),
     ]
 
     results = []

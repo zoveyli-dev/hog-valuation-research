@@ -1492,7 +1492,7 @@
         <div class="popover-wrap" id="stockFilterWrap">
           <button type="button" class="chip-toggle" id="btnStockFilter" aria-expanded="false">
             <span>选择股票</span>
-            <span class="chip-count" id="stockFilterCount">7/7</span>
+            <span class="chip-count" id="stockFilterCount">8/8</span>
             <span style="font-size:10px;opacity:0.65;">▾</span>
           </button>
           <div class="stock-filter-popover hidden" id="stockFilterPopover">
@@ -1762,21 +1762,24 @@
         JUXING: "巨星农牧",
         COFCO: "中粮家佳康",
         DONGRUI: "东瑞股份",
-        TANGRENSHEN: "唐人神"
+        TANGRENSHEN: "唐人神",
+        NEWHOPE: "新希望"
       };
       const REGIONAL_PREMIUM = {
         MUYUAN: 0.0,
         JUXING: 0.8,
         COFCO: 0.0,
         DONGRUI: 2.0,
-        TANGRENSHEN: 0.0
+        TANGRENSHEN: 0.0,
+        NEWHOPE: 0.0
       };
       const DEFAULT_COST_2027_DESIGN = {
         MUYUAN: 10.50,
         JUXING: 11.00,
         COFCO: 11.80,
         DONGRUI: 12.00,
-        TANGRENSHEN: 12.00
+        TANGRENSHEN: 12.00,
+        NEWHOPE: 11.20
       };
       const SCENARIO_PRICES_2027 = {
         conservative: 13.0,
@@ -1839,6 +1842,7 @@
         if (code.includes("603477")) return "JUXING";
         if (code.includes("01610")) return "COFCO";
         if (code.includes("002567")) return "TANGRENSHEN";
+        if (code.includes("000876")) return "NEWHOPE";
         return "DONGRUI";
       }
 
@@ -3247,6 +3251,11 @@
             teaserParts.push(`11月均价 ${maxP["2026年11月销售均价(元/kg)"].toFixed(2)} 元/kg`);
           }
         }
+        const nh = byCode["000876.SZ"];
+        if (nh) {
+          const nhM = getBasisMetrics(nh, state.basis);
+          items.push(`<li><strong>新希望（000876.SZ）饲料龙头+高净负债特征：</strong>饲料主业（25年营收 760 亿）叠加民生银行等 318 亿长股投，SOTP 扣减 160 亿后生猪对应市值 ${fmt2(nh._hogCapYi)} 亿（${escHtml(shortTag)}头均市值 ${fmtInt(nhM.mc)} 元${state.showEv ? `），但集团净有息负债达 ${fmt2(nh["净有息负债(亿元)"])} 亿，计入负债后头均 EV 为 <strong class="num">${fmtInt(nhM.ev)} 元</strong>` : "）"}。</li>`);
+        }
         const trs = byCode["002567.SZ"];
         if (trs) {
           const trsM = getBasisMetrics(trs, state.basis);
@@ -3438,7 +3447,7 @@
           <div class="audit-section">
             <h4>一、1 分钟快速上手</h4>
             <ul class="guide-list">
-              <li><strong>首屏看核心估值：</strong>覆盖牧原股份（A/H 分别计算 + A+H 合并参考）、巨星农牧、中粮家佳康、东瑞股份、唐人神，集中展示生猪业务对应市值、净负债、负债率、11 月销售均价、参考完全成本、头均市值与头均 EV。</li>
+              <li><strong>首屏看核心估值：</strong>覆盖牧原股份（A/H 分别计算 + A+H 合并参考）、巨星农牧、中粮家佳康、东瑞股份、唐人神、新希望，集中展示生猪业务对应市值、净负债、负债率、11 月销售均价、参考完全成本、头均市值与头均 EV。</li>
               <li><strong>切换出栏口径：</strong>左上角可自由切换 <strong>TTM / 26年化 / 25全年</strong>（开启 27 出栏后增加 <strong>27E</strong>），全页指标与图表同步重算。</li>
               <li><strong>表内排序与固定列：</strong>点击任意列标题支持「升序 → 降序 → 恢复默认」三态排序；左右滑动时首列「标的/代码」与末列「溯源」始终固定。</li>
               <li><strong>一键查数据溯源：</strong>点击表格任意行、柱状图柱体或右侧「溯源」，即可查看非猪业务剥离依据、主营分部表、有息负债明细、公告出处与原始 API 链接。</li>
