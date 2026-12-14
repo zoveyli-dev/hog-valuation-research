@@ -293,7 +293,14 @@ SALES_DATA = {
         "hog_rev_ratio_pct": 97.27,     # 2025年报生猪营收1402.07亿÷合并营收1441.45亿（不误扣内部屠宰自家猪价值）
         "non_hog_note": "屠宰肉食(2025刚转盈、26H1毛利9.36亿，所屠宰几乎全为自家商品猪)+饲料原料贸易(26H1毛利仅0.29亿)+其他业务；按独立加工与贸易环节SOTP扣减80亿元（占A股总市值约3.1%，H股按折价等比扣减）",
         "purity_note": "高纯度生猪养殖+自建屠宰（11月屠宰327.8万头）",
-        "sales_source": "牧原股份《2025年12月/2026年10-11月生猪销售简报》及《2026年三季报》（巨潮资讯网/深交所公告，口径为商品猪）",
+        "sales_source": "牧原股份《2025年12月/2026年9-11月生猪销售简报》及《2026年三季报》（巨潮资讯网/深交所公告，口径为商品猪）",
+        "weight_samples_3m": [
+            {"month": "2026-09", "vol_wan": 642.30, "rev_yi": 85.20, "price": 10.36},
+            {"month": "2026-10", "vol_wan": 591.30, "rev_yi": 72.53, "price": 9.64},
+            {"month": "2026-11", "vol_wan": 598.90, "rev_yi": 68.87, "price": 8.93},
+        ],
+        "weight_ref_kg": 128.0,
+        "weight_note": "纯商品猪口径，9–11月反推均重分别为 128.0 / 127.2 / 128.8 kg，近3月销量加权均值 128.0 kg（出栏体重极为稳定）",
     },
     "JUXING": {
         "vol_2025_full": 458.09,        # 2025年全年累计生猪销量
@@ -318,7 +325,14 @@ SALES_DATA = {
         "hog_rev_ratio_pct": 92.03,     # 2025年报生猪73.63亿÷80.00亿（26H1为90.42%）
         "non_hog_note": "对外饲料业务(2025营收4.15亿、毛利0.24亿，26H1毛利0.11亿，估约2.5亿)+天然皮革业务(2025营收2.00亿、26H1略亏，估约2.0亿)，合计SOTP扣减4.5亿元",
         "purity_note": "生猪养殖为主，含少量皮革及饲料业务",
-        "sales_source": "巨星农牧《2025年12月/2026年10-11月养殖业务销售情况简报》及《2026年三季报》（上交所公告）",
+        "sales_source": "巨星农牧《2025年12月/2026年9-11月养殖业务销售情况简报》及《2026年三季报》（上交所公告）",
+        "weight_samples_3m": [
+            {"month": "2026-09", "vol_wan": 33.50, "rev_yi": 5.01, "price": 11.05},
+            {"month": "2026-10", "vol_wan": 27.77, "rev_yi": 3.92, "price": 10.11},
+            {"month": "2026-11", "vol_wan": 25.72, "rev_yi": 3.82, "price": 9.99},
+        ],
+        "weight_ref_kg": 140.6,
+        "weight_note": "商品肥猪纯口径，9–11月反推均重 135.3 / 139.6 / 148.7 kg（11月川渝冬季腌腊大猪偏重），2027采用近3月销量加权平滑值 140.6 kg",
     },
     "COFCO": {
         "vol_2025_full": 603.30,        # 2025年全年累计生猪出栏量
@@ -345,6 +359,9 @@ SALES_DATA = {
         "non_hog_note": "拥有独立盈利的肉类进口分部(26H1营收11亿)+万威客肉制品(26H1营收4亿)+品牌生鲜猪肉(26H1首度盈利0.24亿)+规模化饲料板块(26H1营收33亿含内销)；结合港股低估值环境，SOTP保守扣减12.0亿元",
         "purity_note": "生猪养殖+生鲜品牌肉+肉类进口业务（11月生鲜肉销量3.81万吨）",
         "sales_source": "中粮家佳康《2025年12月/2026年7-11月运营快报》《2026年中期业绩》及集团官网产能披露（港交所披露易，口径为商品标猪）",
+        "weight_samples_3m": [],
+        "weight_ref_kg": 120.0,
+        "weight_note": "月度运营快报仅披露商品标猪出栏量与均价、未披露月度收入，无法直接公式反推；按「商品标猪」常态参考 120.0 kg（可在表内自定微调）",
     },
     "DONGRUI": {
         "vol_2025_full": 147.74,        # 2025年全年累计生猪销量
@@ -369,7 +386,14 @@ SALES_DATA = {
         "hog_rev_ratio_pct": 96.33,     # 2025年报生猪营收占比96.33%（26H1为95.31%）
         "non_hog_note": "生猪纯度最高（2025年生猪占比96.33%、26H1占比95.31%）；仅含极少量对外饲料(26H1营收0.28亿)与屠宰肉食(0.18亿)，合计SOTP扣减1.0亿元",
         "purity_note": "高纯度供港+大湾区生猪养殖企业（11月均价10.96元/kg高于全国）",
-        "sales_source": "东瑞股份《2025年12月/2026年10-11月生猪销售简报》及机构调研纪要（巨潮资讯网/深交所公告）",
+        "sales_source": "东瑞股份《2025年12月/2026年9-11月生猪销售简报》及机构调研纪要（巨潮资讯网/深交所公告）",
+        "weight_samples_3m": [
+            {"month": "2026-09", "vol_wan": 12.11, "rev_yi": 1.77, "price": 11.94},
+            {"month": "2026-10", "vol_wan": 12.77, "rev_yi": 1.88, "price": 11.67},
+            {"month": "2026-11", "vol_wan": 16.25, "rev_yi": 2.09, "price": 10.96},
+        ],
+        "weight_ref_kg": 121.6,
+        "weight_note": "按公告生猪总销量与总收入推算，9–11月均重 122.4 / 126.2 / 117.3 kg，近3月销量加权均值 121.6 kg（若含少量仔猪则纯商品猪略高）",
     },
     "TANGRENSHEN": {
         "vol_2025_full": 533.25,        # 2025年全年累计生猪销量（商品猪507.52万头+仔猪25.73万头）
@@ -394,7 +418,10 @@ SALES_DATA = {
         "hog_rev_ratio_pct": 34.25,     # 2025年报生猪家禽营收82.94亿÷总营收242.15亿=34.25%（26H1为24.93%）
         "non_hog_note": "拥有规模庞大的饲料主业（2025年营收145.33亿、毛利9.95亿；26H1营收75.09亿、毛利4.55亿）+肉类产品（2025年毛利0.89亿、26H1毛利0.59亿）+动保；按饲料+肉品独立盈利能力保守SOTP扣减25.0亿元（占总市值约43.5%）",
         "purity_note": "饲料+生猪养殖+肉品一体化（2026年1-11月出栏中仔猪占34.1%，头均市值需结合仔猪占比与高负债综合评估）",
-        "sales_source": "唐人神《2025年12月/2026年10-11月生猪销售简报》及《2026年三季报》（巨潮资讯网/深交所公告）",
+        "sales_source": "唐人神《2025年12月/2026年9-11月生猪销售简报》及《2026年三季报》（巨潮资讯网/深交所公告）",
+        "weight_samples_3m": [],
+        "weight_ref_kg": 120.0,
+        "weight_note": "月报未披露公斤均价且11月含23.98万头仔猪（占41.5%，综合头均收入767元/头），无法直接反推；2027默认按纯肥猪参考 120.0 kg，若按含仔猪综合口径测算可开「表内自定」下调",
     },
     "NEWHOPE": {
         "vol_2025_full": 1379.02,       # 2025年年报披露肥猪/商品猪销量1379.02万头（另售仔猪375.52万头，合计1754.55万头；为与2026商品猪口径一致采用商品猪口径）
@@ -419,9 +446,52 @@ SALES_DATA = {
         "hog_rev_ratio_pct": 26.70,     # 2025年报猪产业营收285.29亿÷总营收1068.57亿=26.70%（26H1为23.28%）
         "non_hog_note": "国内第一大饲料企业（2025年饲料营收760.19亿、毛利38.77亿；26H1毛利21.69亿）+长期股权投资账面318.02亿（主要为民生银行等）；保守按SOTP扣减非猪业务股权估值160.0亿元（占总市值约45.3%），可在顶部自由微调",
         "purity_note": "饲料龙头+生猪养殖+民生银行参股（26Q3净有息负债481.5亿，头均EV显著高于头均市值）",
-        "sales_source": "新希望《2025年年报》《2025年12月/2026年10-11月生猪销售情况简报》及《2026年三季报》（巨潮资讯网/深交所公告，2026年采用商品猪口径）",
+        "sales_source": "新希望《2025年年报》《2025年12月/2026年9-11月生猪销售情况简报》及《2026年三季报》（巨潮资讯网/深交所公告，2026年采用商品猪口径）",
+        "weight_samples_3m": [
+            {"month": "2026-09", "vol_wan": 113.97, "rev_yi": 13.82, "price": 10.34},
+            {"month": "2026-10", "vol_wan": 128.69, "rev_yi": 14.81, "price": 9.54},
+            {"month": "2026-11", "vol_wan": 119.40, "rev_yi": 12.88, "price": 8.89},
+        ],
+        "weight_ref_kg": 119.8,
+        "weight_note": "纯商品猪口径（不含另售仔猪与种猪），9–11月反推均重 117.3 / 120.6 / 121.3 kg，近3月销量加权均值 119.8 kg（高度贴近 120 kg 标猪）",
     },
 }
+
+
+def compute_weight_metrics(sales: dict) -> dict:
+    """根据9-11月官方月度销售简报反推各月头均销售重量与近3月销量加权平滑均重"""
+    samples = sales.get("weight_samples_3m") or []
+    detail = []
+    tot_kg_wan = 0.0
+    tot_vol_wan = 0.0
+    w_nov = None
+    for s in samples:
+        vol = float(s["vol_wan"])
+        rev = float(s["rev_yi"])
+        price = float(s["price"])
+        rev_per_head = rev * 10000.0 / vol
+        w_kg = rev_per_head / price
+        detail.append({
+            "month": s["month"],
+            "vol_wan": vol,
+            "rev_yi": rev,
+            "price": price,
+            "rev_per_head": round(rev_per_head, 0),
+            "weight_kg": round(w_kg, 1),
+        })
+        tot_kg_wan += w_kg * vol
+        tot_vol_wan += vol
+        if s["month"] == "2026-11":
+            w_nov = round(w_kg, 1)
+    w_3m = round(tot_kg_wan / tot_vol_wan, 1) if tot_vol_wan > 0 else None
+    w_default = w_3m if w_3m is not None else float(sales.get("weight_ref_kg", 120.0))
+    return {
+        "weight_samples_detail": detail,
+        "weight_2026_11_kg": w_nov,
+        "weight_3m_avg_kg": w_3m,
+        "weight_2027_default_kg": round(w_default, 1),
+        "weight_inferred": w_3m is not None,
+    }
 
 
 def main():
@@ -492,6 +562,7 @@ def main():
     results = []
     for key, label, comp_key, basis_note in entities:
         sales = SALES_DATA[comp_key]
+        wt_info = compute_weight_metrics(sales)
         bs = bs_map[comp_key]
         vol_2025 = sales["vol_2025_full"]
         vol_ttm = round(sales["vol_2025_12"] + sales["vol_2026_1_11"], 2)
@@ -581,6 +652,10 @@ def main():
             "11月均价环比(%)": p_mom,
             "均价口径": sales["avg_price_label"],
             "11月公斤价差_均价减成本(元/kg)": spread_11,
+            "11月推算均重(kg/头)": wt_info["weight_2026_11_kg"],
+            "近3月平滑均重(kg/头)": wt_info["weight_3m_avg_kg"],
+            "2027默认均重(kg/头)": wt_info["weight_2027_default_kg"],
+            "均重口径说明": sales["weight_note"],
             "2025全年出栏(万头)": vol_2025,
             "2026年1-11月出栏(万头)": sales["vol_2026_1_11"],
             "TTM滚动12月出栏(万头)": vol_ttm,
@@ -616,12 +691,13 @@ def main():
             "财报API溯源": bs["source_url"],
         })
 
-    # 为 sales_data 补充动态计算的 2026年化出栏 作为保守情景出栏
+    # 为 sales_data 补充动态计算的 2026年化出栏 与 近3月反推均重明细
     sales_data_out = {}
     for ck, sv in SALES_DATA.items():
         s_copy = dict(sv)
         s_copy["cap_2027_cons"] = round(sv["vol_2026_1_11"] / 11.0 * 12.0, 2)
         s_copy["cap_2027_cons_note"] = f"保守情景直接采用 2026年化出栏（{s_copy['cap_2027_cons']} 万头，即 2026年1-11月 ÷ 11 × 12），不给额外扩产假设"
+        s_copy.update(compute_weight_metrics(sv))
         sales_data_out[ck] = s_copy
 
     snapshot_payload = {

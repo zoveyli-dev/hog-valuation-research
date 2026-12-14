@@ -1673,10 +1673,14 @@
               <button type="button" class="qp-btn" data-price="17">17</button>
             </div>
             <span class="macro-item">
-              <span>体重</span>
-              <input type="number" min="90" max="150" step="1" value="120" class="mini-num-input" style="width:52px;" id="inpWeight27" aria-label="头均出栏体重" />
+              <span>基准均重</span>
+              <input type="number" min="60" max="200" step="1" value="120" class="mini-num-input" style="width:50px;" id="inpWeight27" aria-label="行业统一基准出栏体重" title="关闭「差异均重」时全行业按此统一体重测算；直接修改此值将自动切换为统一均重" />
               <span>kg</span>
             </span>
+            <label class="inline-check" title="默认开启：采用各企业 2026年9–11月官方简报反推的近3月销量加权均重（牧原128.0 / 巨星140.6 / 东瑞121.6 / 新希望119.8 / 中粮与唐人神参考120.0 kg）；取消勾选则全行业按基准均重拉平">
+              <input type="checkbox" id="chkDiffWeight" checked />
+              <span>差异均重</span>
+            </label>
             <label class="inline-check" title="相对全国基准的历史区域溢价：东瑞+2.0元、巨星+0.8元、其余+0元">
               <input type="checkbox" id="chkRegionalPremium" checked />
               <span>区域溢价</span>
@@ -1684,7 +1688,7 @@
           </div>
 
           <div class="drawer-right">
-            <button type="button" class="chip-toggle" id="btnToggleCustom" aria-pressed="false" style="height:28px;padding:0 10px;" title="开启后可直接在下方表格内逐企编辑 27出栏、27成本与 27卖价">
+            <button type="button" class="chip-toggle" id="btnToggleCustom" aria-pressed="false" style="height:28px;padding:0 10px;" title="开启后可直接在下方表格内逐企编辑 27出栏、27成本、27卖价与 27均重">
               <span class="chip-dot"></span>
               <span>表内自定</span>
             </button>
@@ -1716,6 +1720,7 @@
                 <th class="sortable" data-sort27-key="vol27" id="th27Vol"><span class="th-label">27出栏(万)</span><span class="sort-ind">⇅</span></th>
                 <th class="sortable" data-sort27-key="cost27" id="th27Cost"><span class="th-label">27成本(元)</span><span class="sort-ind">⇅</span></th>
                 <th class="sortable" data-sort27-key="price27" id="th27Price"><span class="th-label">27卖价(元)</span><span class="sort-ind">⇅</span></th>
+                <th class="sortable" data-sort27-key="weight27" id="th27Weight" title="2027测算头均销售重量（差异均重默认取2026年9-11月销量加权平滑值）"><span class="th-label">27均重(kg)</span><span class="sort-ind">⇅</span></th>
                 <th class="sortable" data-sort27-key="mc27">27头均市值<span class="sort-ind">⇅</span></th>
                 <th class="col-ev sortable" data-sort27-key="ev27">27头均EV<span class="sort-ind">⇅</span></th>
                 <th class="sortable" data-sort27-key="head_profit27">27头均盈利<span class="sort-ind">⇅</span></th>
@@ -1849,6 +1854,14 @@
         TANGRENSHEN: 12.00,
         NEWHOPE: 11.20
       };
+      const DEFAULT_WEIGHT_2027_3M = {
+        MUYUAN: 128.0,
+        JUXING: 140.6,
+        COFCO: 120.0,
+        DONGRUI: 121.6,
+        TANGRENSHEN: 120.0,
+        NEWHOPE: 119.8
+      };
       const SCENARIO_PRICES_2027 = {
         conservative: 13.0,
         neutral: 14.0,
@@ -1876,6 +1889,8 @@
         customCost2027: {},
         hogPrice2027: 14.0,
         weightKg2027: 120,
+        useDiffWeight: true,
+        customWeight2027: {},
         useRegionalPremium: true,
         customPrice2027: {},
         projChartMetric: "pe27",     // "pe27" | "ev_profit27" | "ev27" | "head_profit27"
@@ -1969,6 +1984,12 @@
           if (parsed && Number.isFinite(Number(parsed.weightKg2027)) && Number(parsed.weightKg2027) > 0) {
             state.weightKg2027 = Number(parsed.weightKg2027);
           }
+          if (parsed && typeof parsed.useDiffWeight === "boolean") {
+            state.useDiffWeight = parsed.useDiffWeight;
+          }
+          if (parsed && parsed.customWeights && typeof parsed.customWeights === "object") {
+            state.customWeight2027 = parsed.customWeights;
+          }
           if (parsed && typeof parsed.useRegionalPremium === "boolean") {
             state.useRegionalPremium = parsed.useRegionalPremium;
           }
@@ -2000,6 +2021,8 @@
               costs: state.customCost2027,
               hogPrice2027: state.hogPrice2027,
               weightKg2027: state.weightKg2027,
+              useDiffWeight: state.useDiffWeight,
+              customWeights: state.customWeight2027,
               useRegionalPremium: state.useRegionalPremium,
               customPrices: state.customPrice2027,
               hogCapMode: state.hogCapMode,
@@ -2117,6 +2140,7 @@
           initDefaultCost2027(baseline);
           state.hogPrice2027 = getScenarioBasePrice(baseline);
           state.customPrice2027 = {};
+          state.customWeight2027 = {};
         }
         if (persist) save2027();
       }
@@ -2143,6 +2167,24 @@
         const custom = Number(state.customPrice2027[compKey]);
         if (state.showTableCustom && Number.isFinite(custom) && custom > 0) return custom;
         return getBaseline2027Price(compKey);
+      }
+
+      function getCompanyDefaultWeight27(compKey) {
+        const sd = state.snapshot && state.snapshot.sales_data && state.snapshot.sales_data[compKey];
+        if (sd && Number.isFinite(Number(sd.weight_2027_default_kg)) && Number(sd.weight_2027_default_kg) > 0) {
+          return Number(sd.weight_2027_default_kg);
+        }
+        return DEFAULT_WEIGHT_2027_3M[compKey] || 120.0;
+      }
+
+      function getBaseline2027Weight(compKey) {
+        return state.useDiffWeight ? getCompanyDefaultWeight27(compKey) : state.weightKg2027;
+      }
+
+      function getActive2027Weight(compKey) {
+        const custom = Number(state.customWeight2027[compKey]);
+        if (state.showTableCustom && Number.isFinite(custom) && custom >= 50 && custom <= 220) return custom;
+        return getBaseline2027Weight(compKey);
       }
 
       function calcProfitPe(mcYi, evYi, volWan, sellPrice, costKg, weightKg) {
@@ -2180,6 +2222,8 @@
         const cost27Custom = getActive2027Cost(compKey);
         const basePrice27 = getBaseline2027Price(compKey);
         const price27 = getActive2027Price(compKey);
+        const baseWeight27 = getBaseline2027Weight(compKey);
+        const weight27 = getActive2027Weight(compKey);
 
         const capInfo = computeHogMarketCap(r, compKey);
         const hogCapYi = capInfo.hogCapYi;
@@ -2201,7 +2245,7 @@
         const effCost27 = state.showTableCustom ? cost27Custom : baseCost27;
         const effMc27 = effVol27 > 0 ? Math.round((hogCapYi / effVol27) * 10000) : 0;
         const effEv27 = effVol27 > 0 ? Math.round((hogEvYi / effVol27) * 10000) : 0;
-        const p27 = calcProfitPe(hogCapYi, hogEvYi, effVol27, price27, effCost27, state.weightKg2027);
+        const p27 = calcProfitPe(hogCapYi, hogEvYi, effVol27, price27, effCost27, weight27);
 
         let priceCny = 0;
         const q = state.snapshot.quotes[r["代码"]];
@@ -2223,6 +2267,7 @@
           _baseVol27: baseVol27, _vol27: vol27,
           _baseCost27: baseCost27, _cost27Custom: cost27Custom,
           _basePrice27: basePrice27, _price27: price27,
+          _baseWeight27: baseWeight27, _weight27: weight27,
           _effVol27: effVol27, _effCost27: effCost27,
           _effMc27: effMc27, _effEv27: effEv27,
           _headProfit27: p27.headProfit, _profit27: p27.profitYi,
@@ -2266,6 +2311,7 @@
           case "vol27": return r._effVol27 || 0;
           case "cost27": return r._effCost27 || 999;
           case "price27": return r._price27 || 0;
+          case "weight27": return r._weight27 || 0;
           case "mc27": return r._effMc27 || 0;
           case "ev27": return r._effEv27 || 0;
           case "head_profit27": return r._headProfit27;
@@ -2334,9 +2380,10 @@
       function checkMatchesCurrentScenario() {
         const basePrice = getScenarioBasePrice(state.volBaseline);
         const priceOk = Math.abs(state.hogPrice2027 - basePrice) < 0.01 && Object.keys(state.customPrice2027).length === 0;
+        const weightOk = Object.keys(state.customWeight2027).length === 0;
         const volOk = Object.keys(COMP_LABELS).every((k) => Math.abs(getActive2027Vol(k) - getBaseline2027Vol(k)) < 0.05);
         const costOk = Object.keys(COMP_LABELS).every((k) => Math.abs(getActive2027Cost(k) - getBaseline2027Cost(k)) < 0.005);
-        state.projPreset = (priceOk && volOk && costOk) ? state.volBaseline : "custom";
+        state.projPreset = (priceOk && weightOk && volOk && costOk) ? state.volBaseline : "custom";
         syncPresetButtonsState();
       }
 
@@ -2344,10 +2391,15 @@
         const rng = document.getElementById("rngHogPrice27");
         const inp = document.getElementById("inpHogPrice27");
         const wInp = document.getElementById("inpWeight27");
+        const chkDiffW = document.getElementById("chkDiffWeight");
         const chkPrem = document.getElementById("chkRegionalPremium");
         if (rng) rng.value = Math.min(20, Math.max(10, state.hogPrice2027));
         if (inp) inp.value = state.hogPrice2027;
-        if (wInp) wInp.value = state.weightKg2027;
+        if (wInp) {
+          wInp.value = state.weightKg2027;
+          wInp.style.opacity = state.useDiffWeight ? "0.55" : "1";
+        }
+        if (chkDiffW) chkDiffW.checked = state.useDiffWeight;
         if (chkPrem) chkPrem.checked = state.useRegionalPremium;
         document.querySelectorAll("#quickPriceBtns .qp-btn").forEach((b) => {
           b.classList.toggle("active", Math.abs(parseFloat(b.dataset.price) - state.hogPrice2027) < 0.01);
@@ -2371,7 +2423,7 @@
           if (hpCell) {
             hpCell.textContent = `${r._headProfit27 >= 0 ? "+" : ""}${fmtInt(r._headProfit27)}`;
             hpCell.className = `num p27-hp ${r._headProfit27 >= 0 ? "txt-pos" : "txt-neg"}`;
-            hpCell.title = `(27卖价 ${r._price27.toFixed(2)} − 成本 ${r._effCost27.toFixed(2)}) × ${state.weightKg2027}kg`;
+            hpCell.title = `(27卖价 ${r._price27.toFixed(2)} − 成本 ${r._effCost27.toFixed(2)}) × ${r._weight27.toFixed(1)}kg`;
           }
           if (prCell) {
             prCell.textContent = `${r._profit27 >= 0 ? "+" : ""}${fmt2(r._profit27)}`;
@@ -2691,9 +2743,16 @@
           const p11 = r["2026年11月销售均价(元/kg)"];
           const p10 = r["2026年10月销售均价(元/kg)"];
           const mom = r["11月均价环比(%)"];
+          const w11 = r["11月推算均重(kg/头)"];
           const hasPrice = p11 !== null && p11 !== undefined;
           const momSign = (mom ?? 0) > 0 ? "+" : "";
           const momCls = (mom ?? 0) > 0 ? "txt-neg" : "txt-pos";
+          const weightSubTag = w11 !== null && w11 !== undefined
+            ? `<span style="color:var(--ink-muted)"> · ${w11.toFixed(1)}kg</span>`
+            : `<span style="color:var(--ink-muted)"> · 未披露收入</span>`;
+          const priceTitle = hasPrice
+            ? `${r["均价口径"]} · 10月 ${p10.toFixed(2)} 元/kg${r["均重口径说明"] ? " | " + r["均重口径说明"] : ""}`
+            : `${r["均价口径"]}${r["均重口径说明"] ? " | " + r["均重口径说明"] : ""}`;
 
           const codeSub = r["代码"] === "002714.SZ+02714.HK"
             ? "A+H 合并参考"
@@ -2725,10 +2784,10 @@
               <td class="num td-muted col-ev ${evHiddenCls}">${fmt2(r["净有息负债(亿元)"])}</td>
               <td class="num ${debtRatioCls}">${r["资产负债率(%)"].toFixed(1)}%</td>
               <td class="num td-muted col-ev ${evHiddenCls}" title="生猪对应市值 + 净有息负债">${fmt2(r._hogEvYi)}</td>
-              <td class="num" title="${hasPrice ? `${escHtml(r["均价口径"])} · 10月 ${p10.toFixed(2)} 元/kg` : escHtml(r["均价口径"])}">
+              <td class="num" title="${escHtml(priceTitle)}">
                 ${hasPrice
-                  ? `<div class="cell-main">${p11.toFixed(2)}</div><div class="cell-sub ${momCls}">${momSign}${mom.toFixed(1)}%</div>`
-                  : `<div class="cell-main" style="color:var(--ink-muted);font-weight:500;">未披露</div><div class="cell-sub">仅披露收入</div>`}
+                  ? `<div class="cell-main">${p11.toFixed(2)}</div><div class="cell-sub"><span class="${momCls}">${momSign}${mom.toFixed(1)}%</span>${weightSubTag}</div>`
+                  : `<div class="cell-main" style="color:var(--ink-muted);font-weight:500;">未披露</div><div class="cell-sub">含仔猪41.5%</div>`}
               </td>
               <td class="num" title="${escHtml(r["参考完全成本"])}">
                 <div class="cell-main" style="color:var(--ink-secondary)">${escHtml(costShort)}</div>
@@ -2983,7 +3042,7 @@
           <div class="kpi-cell">
             <div class="kpi-label">当前 2027 测算假设</div>
             <div class="kpi-val num">${state.hogPrice2027.toFixed(1)}<span class="kpi-unit">元/kg</span></div>
-            <div class="kpi-sub"><strong>${escHtml(getBaselineLabel())}</strong> · ${state.weightKg2027}kg · ${state.showTableCustom ? "表内自定中" : "情景基准"}</div>
+            <div class="kpi-sub"><strong>${escHtml(getBaselineLabel())}</strong> · ${state.useDiffWeight ? "企别均重(9-11月平滑)" : `统一${state.weightKg2027}kg`} · ${state.showTableCustom ? "表内自定" : "情景基准"}</div>
           </div>
         `;
       }
@@ -2994,8 +3053,8 @@
         btnCustom.setAttribute("aria-pressed", String(state.showTableCustom));
 
         document.getElementById("table27Hint").textContent = state.showTableCustom
-          ? `表内自定已开启 · 可直接修改 27出栏 / 27成本 / 27卖价（自动同步同公司 A/H 行）`
-          : `${getBaselineLabel()}情景 · ${getHogCapModeShortLabel()} · 养猪免企业所得税 · 开启右上角「表内自定」可逐企改数`;
+          ? `表内自定已开启 · 可直接修改 27出栏 / 27成本 / 27卖价 / 27均重（自动同步同公司 A/H 行）`
+          : `${getBaselineLabel()}情景 · ${state.useDiffWeight ? "企别平滑均重(9–11月)" : `统一 ${state.weightKg2027}kg`} · 养猪免企业所得税 · 开启「表内自定」可逐企改数`;
 
         document.querySelectorAll("#projTable thead th.sortable").forEach((th) => {
           const key = th.dataset.sort27Key;
@@ -3008,7 +3067,7 @@
 
         const tbody = document.getElementById("projTableBody");
         if (!rows.length) {
-          tbody.innerHTML = '<tr class="empty-row"><td colspan="12" class="empty-state">当前未选择任何股票，请点击顶部“选择股票”勾选要测算的标的。</td></tr>';
+          tbody.innerHTML = '<tr class="empty-row"><td colspan="13" class="empty-state">当前未选择任何股票，请点击顶部“选择股票”勾选要测算的标的。</td></tr>';
           return;
         }
 
@@ -3024,6 +3083,12 @@
           let costSub = state.volBaseline === "conservative" ? "维持26现状" : (state.volBaseline === "design" ? `中性 ${Number(sd.cost_2027_est).toFixed(2)}` : `上限 ${getDesign2027Cost(r._compKey).toFixed(2)}`);
           const prem = getCompanyPremium(r._compKey);
           const priceSub = prem > 0 ? `含溢价 +${prem.toFixed(1)}` : "行业基准";
+          const w11 = r["11月推算均重(kg/头)"];
+          let weightSub = "统一基准";
+          if (state.useDiffWeight) {
+            if (w11 !== null && w11 !== undefined) weightSub = `11月 ${w11.toFixed(1)}`;
+            else weightSub = r._compKey === "TANGRENSHEN" ? "肥猪参考" : "标猪参考";
+          }
 
           const volCell = isEdit
             ? `<td class="num" onclick="event.stopPropagation()">
@@ -3055,6 +3120,16 @@
                 <div class="cell-sub">${escHtml(priceSub)}</div>
               </td>`;
 
+          const weightCell = isEdit
+            ? `<td class="num" onclick="event.stopPropagation()" title="${escHtml(r["均重口径说明"] || "")}">
+                <input type="number" step="1" min="50" max="220" class="table-input p27-inp-weight" style="width:58px;" data-comp="${r._compKey}" value="${r._weight27.toFixed(1)}" aria-label="${escHtml(r["简称"])} 27均重" />
+                <div class="cell-sub">基准 ${r._baseWeight27.toFixed(1)}</div>
+              </td>`
+            : `<td class="num" title="${escHtml(r["均重口径说明"] || "")}">
+                <div class="cell-main">${r._weight27.toFixed(1)}</div>
+                <div class="cell-sub">${escHtml(weightSub)}</div>
+              </td>`;
+
           return `
             <tr class="${isRef ? 'row-ref' : ''}" data-idx="${idx}" data-code="${escHtml(r["代码"])}">
               <td>
@@ -3068,9 +3143,10 @@
               ${volCell}
               ${costCell}
               ${priceCell}
+              ${weightCell}
               <td class="num val-27 p27-mc">${fmtInt(r._effMc27)}</td>
               <td class="num val-ev col-ev p27-ev ${evHiddenCls}">${fmtInt(r._effEv27)}</td>
-              <td class="num p27-hp ${r._headProfit27 >= 0 ? 'txt-pos' : 'txt-neg'}" title="(27卖价 ${r._price27.toFixed(2)} − 成本 ${r._effCost27.toFixed(2)}) × ${state.weightKg2027}kg">${r._headProfit27 >= 0 ? '+' : ''}${fmtInt(r._headProfit27)}</td>
+              <td class="num p27-hp ${r._headProfit27 >= 0 ? 'txt-pos' : 'txt-neg'}" title="(27卖价 ${r._price27.toFixed(2)} − 成本 ${r._effCost27.toFixed(2)}) × ${r._weight27.toFixed(1)}kg">${r._headProfit27 >= 0 ? '+' : ''}${fmtInt(r._headProfit27)}</td>
               <td class="num p27-pr ${r._profit27 >= 0 ? 'txt-pos' : 'txt-neg'}">${r._profit27 >= 0 ? '+' : ''}${fmt2(r._profit27)}</td>
               <td class="num"><span class="pe-pill p27-pe ${getPeBadgeClass(r._pe27)}">${formatPeText(r._pe27)}</span></td>
               <td class="num col-ev ${evHiddenCls}"><span class="pe-pill p27-evp ${getPeBadgeClass(r._evProfit27)}">${formatPeText(r._evProfit27)}</span></td>
@@ -3128,6 +3204,20 @@
               checkMatchesCurrentScenario();
               save2027();
               tbody.querySelectorAll(`.p27-inp-price[data-comp="${k}"]`).forEach((el) => { if (el !== e.target) el.value = num; });
+              update27LiveCells(k);
+            }
+          });
+        });
+        tbody.querySelectorAll(".p27-inp-weight").forEach((inp) => {
+          inp.addEventListener("click", (e) => e.stopPropagation());
+          inp.addEventListener("input", (e) => {
+            const k = e.target.dataset.comp;
+            const num = parseFloat(e.target.value);
+            if (Number.isFinite(num) && num >= 50 && num <= 220) {
+              state.customWeight2027[k] = Number(num.toFixed(1));
+              checkMatchesCurrentScenario();
+              save2027();
+              tbody.querySelectorAll(`.p27-inp-weight[data-comp="${k}"]`).forEach((el) => { if (el !== e.target) el.value = num; });
               update27LiveCells(k);
             }
           });
@@ -3262,8 +3352,8 @@
             showTooltip(e, `
               <div class="tooltip-title">${escHtml(r["简称"])} · 2027 测算</div>
               <div class="tooltip-row"><span>27出栏 / 成本</span><strong class="num">${fmt2(r._effVol27)}万 · ${r._effCost27.toFixed(2)}元</strong></div>
-              <div class="tooltip-row"><span>27卖价 / 头均盈利</span><strong class="num">${r._price27.toFixed(2)}元 · ${r._headProfit27 >= 0 ? "+" : ""}${fmtInt(r._headProfit27)}元</strong></div>
-              <div class="tooltip-row"><span>27预计利润</span><strong class="num" style="color:${r._profit27 >= 0 ? '#5eead4' : '#fca5a5'}">${r._profit27 >= 0 ? "+" : ""}${fmt2(r._profit27)} 亿</strong></div>
+              <div class="tooltip-row"><span>27卖价 / 均重</span><strong class="num">${r._price27.toFixed(2)}元 · ${r._weight27.toFixed(1)}kg</strong></div>
+              <div class="tooltip-row"><span>头均盈利 / 27利润</span><strong class="num" style="color:${r._profit27 >= 0 ? '#5eead4' : '#fca5a5'}">${r._headProfit27 >= 0 ? "+" : ""}${fmtInt(r._headProfit27)}元 · ${r._profit27 >= 0 ? "+" : ""}${fmt2(r._profit27)} 亿</strong></div>
               <div class="tooltip-row"><span>27E PE${state.showEv ? " / EV÷利润" : ""}</span><strong class="num">${formatPeText(r._pe27)}${state.showEv ? " / " + formatPeText(r._evProfit27) : ""}</strong></div>
             `);
           });
@@ -3280,8 +3370,9 @@
         btnCol.textContent = state.matrixCollapsed ? "展开" : "收起";
 
         const premNote = state.useRegionalPremium ? "含区域溢价(东瑞+2.0/巨星+0.8)" : "全行业统一猪价";
-        const srcNote = state.showTableCustom ? "表内自定出栏/成本" : `${getBaselineLabel()}情景出栏/成本`;
-        document.getElementById("peMatrixSubtitle").textContent = `${srcNote} · 体重 ${state.weightKg2027}kg · ${premNote} · 纯养猪免税`;
+        const weightNote = state.useDiffWeight ? "企别平滑均重(9–11月)" : `统一均重 ${state.weightKg2027}kg`;
+        const srcNote = state.showTableCustom ? "表内自定假设" : `${getBaselineLabel()}情景出栏/成本`;
+        document.getElementById("peMatrixSubtitle").textContent = `${srcNote} · ${weightNote} · ${premNote} · 纯养猪免税`;
 
         if (state.matrixCollapsed) return;
         if (!rows.length) {
@@ -3299,7 +3390,7 @@
           const prem = getCompanyPremium(r._compKey);
           const cells = MATRIX_PRICES.map((baseP) => {
             const sellP = baseP + prem;
-            const res = calcProfitPe(r._hogCapYi, r._hogEvYi, r._effVol27, sellP, r._effCost27, state.weightKg2027);
+            const res = calcProfitPe(r._hogCapYi, r._hogEvYi, r._effVol27, sellP, r._effCost27, r._weight27);
             let mainText = "";
             let subText = "";
             let tdCls = "";
@@ -3329,7 +3420,7 @@
             <tr class="${r["市场"] === "A+H合并" ? "row-ref" : ""}">
               <td>
                 <div class="stock-row">${getMarketBadge(r["市场"])}<span>${escHtml(cleanStockName(r["简称"]))}</span></div>
-                <div class="stock-sub num">${r._effVol27}万头 · 成本 ${r._effCost27.toFixed(2)}${prem > 0 ? ` · +${prem.toFixed(1)}` : ""}</div>
+                <div class="stock-sub num">${r._effVol27}万头 · 成本 ${r._effCost27.toFixed(2)} · ${r._weight27.toFixed(1)}kg${prem > 0 ? ` · +${prem.toFixed(1)}` : ""}</div>
               </td>
               ${cells}
             </tr>
@@ -3483,6 +3574,15 @@
           `;
         }
 
+        const wSamples = sales.weight_samples_detail || [];
+        const weightTableHtml = wSamples.length
+          ? `<div style="margin-top:10px;font-size:12px;font-weight:600;color:var(--ink-secondary);">近 3 月头均销售重量反推明细（头均重 = 收入 ÷ 销量 ÷ 均价）</div>
+             <table class="seg-mini-table">
+               <thead><tr><th>月份</th><th>销量(万头)</th><th>销售收入(亿)</th><th>销售均价(元/kg)</th><th>头均收入(元)</th><th>反推均重(kg)</th></tr></thead>
+               <tbody>${wSamples.map((w) => `<tr><td>${escHtml(w.month)}</td><td class="num">${w.vol_wan.toFixed(2)}</td><td class="num">${w.rev_yi.toFixed(2)}</td><td class="num">${w.price.toFixed(2)}</td><td class="num">${fmtInt(w.rev_per_head)}</td><td class="num"><strong>${w.weight_kg.toFixed(1)}</strong></td></tr>`).join("")}</tbody>
+             </table>`
+          : "";
+
         modalBody.innerHTML = `
           <div class="audit-section">
             <h4>① 总市值 → 生猪业务对应市值剥离链路</h4>
@@ -3498,12 +3598,18 @@
           </div>
 
           <div class="audit-section">
-            <h4>② 销售均价与公斤价差</h4>
+            <h4>② 销售均价、公斤价差与头均重量反推</h4>
             <div class="kv-grid">
               <div class="kv-item"><span class="kv-k">11月销售均价</span><span class="kv-v num">${p11 !== null && p11 !== undefined ? p11.toFixed(2) + " 元/kg" : "月报未披露"}</span></div>
               <div class="kv-item"><span class="kv-k">10月 / 环比</span><span class="kv-v num">${p10 !== null && p10 !== undefined && mom !== null && mom !== undefined ? `${p10.toFixed(2)} 元 · ${mom > 0 ? "+" : ""}${mom.toFixed(2)}%` : escHtml(r["均价口径"])}</span></div>
               <div class="kv-item"><span class="kv-k">参考完全成本</span><span class="kv-v">${escHtml(r["参考完全成本"])}</span></div>
               <div class="kv-item"><span class="kv-k">11月公斤价差</span><span class="kv-v">${spreadHtml}</span></div>
+              <div class="kv-item"><span class="kv-k">11月推算均重</span><span class="kv-v num">${r["11月推算均重(kg/头)"] !== null && r["11月推算均重(kg/头)"] !== undefined ? r["11月推算均重(kg/头)"].toFixed(1) + " kg/头" : "月报无法直接反推"}</span></div>
+              <div class="kv-item"><span class="kv-k">近3月平滑 / 27默认均重</span><span class="kv-v num val-27">${r["近3月平滑均重(kg/头)"] !== null && r["近3月平滑均重(kg/头)"] !== undefined ? r["近3月平滑均重(kg/头)"].toFixed(1) + " kg/头" : "参考 " + r._baseWeight27.toFixed(1) + " kg/头"}</span></div>
+            </div>
+            ${weightTableHtml}
+            <div class="audit-note" style="margin-top:8px;">
+              <strong>头均重量口径说明：</strong>${escHtml(r["均重口径说明"] || sales.weight_note || "")}
             </div>
           </div>
 
@@ -3529,7 +3635,7 @@
               <div class="kv-item"><span class="kv-k">对应头均市值（保/中/上）</span><span class="kv-v num val-27">${fmtInt(cons27Mc)} / ${fmtInt(est27Mc)} / ${fmtInt(des27Mc)}</span></div>
               <div class="kv-item"><span class="kv-k">成本（保/中/上，元/kg）</span><span class="kv-v num">${getCons2027Cost(compKey).toFixed(2)} / ${Number(sales.cost_2027_est).toFixed(2)} / ${getDesign2027Cost(compKey).toFixed(2)}</span></div>
               <div class="kv-item"><span class="kv-k">基准卖价（保/中/上）</span><span class="kv-v num">${getScenarioBasePrice("conservative").toFixed(1)} / ${getScenarioBasePrice("neutral").toFixed(1)} / ${getScenarioBasePrice("design").toFixed(1)} 元/kg</span></div>
-              <div class="kv-item"><span class="kv-k">当前生效（${escHtml(getBaselineLabel())}）</span><span class="kv-v num">${fmt2(r._effVol27)} 万头 · 成本 ${r._effCost27.toFixed(2)} · 卖价 ${r._price27.toFixed(2)}</span></div>
+              <div class="kv-item"><span class="kv-k">当前生效（${escHtml(getBaselineLabel())}）</span><span class="kv-v num">${fmt2(r._effVol27)} 万头 · 成本 ${r._effCost27.toFixed(2)} · 卖价 ${r._price27.toFixed(2)} · ${r._weight27.toFixed(1)}kg</span></div>
               <div class="kv-item"><span class="kv-k">27预计利润 / PE</span><span class="kv-v num ${r._profit27 >= 0 ? 'txt-pos' : 'txt-neg'}">${r._profit27 >= 0 ? '+' : ''}${fmt2(r._profit27)} 亿 · ${formatPeText(r._pe27)}${state.showEv ? ' / EV ' + formatPeText(r._evProfit27) : ''}</span></div>
             </div>
             <div class="audit-note" style="margin-top:8px;">
@@ -3557,7 +3663,7 @@
             <h4>二、核心交互功能</h4>
             <ul class="guide-list">
               <li><strong>↻ 刷新股价（右上角）：</strong>盘中点击可 1 秒拉取最新 A/H 实时股价、当日涨跌幅与港币汇率，自动重算两套视图的全部头均市值、EV 与 27E PE。</li>
-              <li><strong>表内自定（2027 视图内）：</strong>默认以清爽只读展示情景基准；开启「表内自定」后，可直接在 2027 表格内逐企修改 <strong>27出栏、27成本与 27卖价</strong>，图表与 PE 矩阵同步实时更新。</li>
+              <li><strong>表内自定与差异均重（2027 视图内）：</strong>默认开启「差异均重」，按 2026 年 9–11 月官方简报反推的近 3 月销量加权平滑均重测算（如巨星 140.6kg、牧原 128.0kg、东瑞 121.6kg、新希望 119.8kg；中粮与唐人神参考 120kg），取消勾选可一键拉平为统一 120kg；开启「表内自定」还可逐企直接修改 <strong>27出栏、27成本、27卖价与 27均重</strong>，图表与 PE 矩阵同步实时联动。</li>
               <li><strong>全局共享筛选：</strong>顶部「选择股票」、「EV」开关与「市值: SOTP ⚙」（扣除非生猪业务估值）在两套视图间实时共享。</li>
               <li><strong>表内排序与溯源：</strong>两张表均支持点击任意列标题三态排序（升序 / 降序 / 默认）；点击任意行、柱体或「溯源」可查看 F10 主营分部、有息负债明细与官方公告出处。</li>
             </ul>
@@ -3599,6 +3705,7 @@
               <div><strong>生猪对应市值</strong> = <code>折合人民币总市值 − 非猪业务估值（SOTP 扣减，可顶部自定义）</code></div>
               <div><strong>头均市值</strong> = <code>生猪对应市值(亿) ÷ 出栏量(万头) × 10,000</code></div>
               <div><strong>头均 EV</strong> = <code>(生猪对应市值 + 有息负债 − 货币资金) ÷ 出栏量 × 10,000</code></div>
+              <div><strong>头均销售重量</strong> = <code>当月销售收入(亿) × 10,000 ÷ (当月销量(万头) × 销售均价(元/kg))</code></div>
               <div><strong>27E 纯养猪 PE</strong> = <code>生猪对应市值 ÷ 27E 纯养猪预计利润</code>（养猪业务免企业所得税）</div>
             </div>
           </div>
@@ -3648,7 +3755,7 @@
             obj["27生效出栏(万头)"] = r._effVol27;
             obj["27生效成本(元/kg)"] = Number(r._effCost27.toFixed(2));
             obj["27测算卖价(元/kg)"] = Number(r._price27.toFixed(2));
-            obj["27头均体重(kg/头)"] = state.weightKg2027;
+            obj["27头均体重(kg/头)"] = Number(r._weight27.toFixed(1));
             obj["27头均市值(元/头)"] = r._effMc27;
             if (state.showEv) obj["27头均EV(元/头)"] = r._effEv27;
             obj["27头均盈利(元/头)"] = Math.round(r._headProfit27);
@@ -3823,6 +3930,8 @@
 
       document.getElementById("btnReset2027").addEventListener("click", () => {
         state.weightKg2027 = 120;
+        state.useDiffWeight = true;
+        state.customWeight2027 = {};
         state.useRegionalPremium = true;
         initDefault2027("neutral", true);
         renderActiveView();
@@ -3855,9 +3964,31 @@
         const w = parseFloat(e.target.value);
         if (Number.isFinite(w) && w >= 60 && w <= 200) {
           state.weightKg2027 = Math.round(w);
-          save2027();
-          update27LiveCells(null);
+          if (state.useDiffWeight) {
+            state.useDiffWeight = false;
+            state.customWeight2027 = {};
+            save2027();
+            renderActiveView();
+          } else {
+            state.customWeight2027 = {};
+            save2027();
+            if (state.showTableCustom) {
+              document.querySelectorAll(".p27-inp-weight").forEach((el) => {
+                el.value = getActive2027Weight(el.dataset.comp).toFixed(1);
+              });
+            } else {
+              render27Table(get27Rows());
+            }
+            update27LiveCells(null);
+          }
         }
+      });
+      document.getElementById("chkDiffWeight").addEventListener("change", (e) => {
+        state.useDiffWeight = e.target.checked;
+        state.customWeight2027 = {};
+        checkMatchesCurrentScenario();
+        save2027();
+        renderActiveView();
       });
       document.getElementById("chkRegionalPremium").addEventListener("change", (e) => {
         state.useRegionalPremium = e.target.checked;
