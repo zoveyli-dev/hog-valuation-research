@@ -4,11 +4,15 @@
 const QQ_MAP = [
   ["sz002714", "002714.SZ"],
   ["hk02714", "02714.HK"],
+  ["sz300498", "300498.SZ"],
+  ["hk02419", "02419.HK"],
   ["sh603477", "603477.SH"],
   ["hk01610", "01610.HK"],
   ["sz001201", "001201.SZ"],
   ["sz002567", "002567.SZ"],
   ["sz000876", "000876.SZ"],
+  ["sz002124", "002124.SZ"],
+  ["hk00288", "00288.HK"],
 ];
 
 function nowBeijingStr() {
@@ -56,14 +60,14 @@ async function fetchFromTencent() {
       quote_time: formatQqTime(parts[30]),
     };
   }
-  if (Object.keys(quotes).length < 5) {
+  if (Object.keys(quotes).length < 8) {
     throw new Error("Tencent returned incomplete quotes");
   }
   return { source: "qt.gtimg.cn", quotes };
 }
 
 async function fetchFromEastmoney() {
-  const secids = "0.002714,116.02714,1.603477,116.01610,0.001201,0.002567,0.000876";
+  const secids = "0.002714,116.02714,0.300498,116.02419,1.603477,116.01610,0.001201,0.002567,0.000876,0.002124,116.00288";
   const hosts = ["https://push2delay.eastmoney.com", "https://push2.eastmoney.com"];
   let lastErr = null;
   for (const host of hosts) {
@@ -94,7 +98,7 @@ async function fetchFromEastmoney() {
           quote_time: ts,
         };
       }
-      if (Object.keys(quotes).length >= 5) {
+      if (Object.keys(quotes).length >= 8) {
         return { source: host.replace("https://", ""), quotes };
       }
     } catch (e) {

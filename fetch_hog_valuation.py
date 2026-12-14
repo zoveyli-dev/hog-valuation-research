@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """
 A股与H股生猪养殖企业头均市值 & 头均EV 自动化拉取与可溯源计算脚本
-标的：牧原股份(A/H分别计算 + A+H合并参考)、巨星农牧(A)、中粮家佳康(H)、东瑞股份(A)
+标的：牧原股份(A/H+合并)、温氏股份(A)、德康农牧(H)、巨星农牧(A)、中粮家佳康(H)、东瑞股份(A)、唐人神(A)、新希望(A)、天邦食品(A)、万洲国际(H)
 依赖：仅使用 Python 3 标准库（零第三方依赖）
 """
 
@@ -70,7 +70,7 @@ def get_fx_rate() -> dict:
 
 
 def get_quotes() -> tuple[dict, str]:
-    secids = "0.002714,116.02714,1.603477,116.01610,0.001201,0.002567,0.000876"
+    secids = "0.002714,116.02714,0.300498,116.02419,1.603477,116.01610,0.001201,0.002567,0.000876,0.002124,116.00288"
     hosts = ["https://push2.eastmoney.com", "https://push2delay.eastmoney.com"]
     last_err = None
     data = None
@@ -188,11 +188,12 @@ def get_cofco_segments() -> dict:
     }
 
 
-def get_hk_01610_balance_sheet() -> dict:
+def get_hk_balance_sheet(secucode: str, currency_note: str) -> dict:
+    """拉取港股资产负债表（东方财富 RPT_HKF10_FN_BALANCE_PC 已统一折算为人民币元）"""
     url = (
         "https://datacenter.eastmoney.com/securities/api/data/v1/get"
         "?reportName=RPT_HKF10_FN_BALANCE_PC&columns=ALL"
-        "&filter=(SECUCODE%3D%2201610.HK%22)&pageNumber=1&pageSize=120"
+        f"&filter=(SECUCODE%3D%22{secucode}%22)&pageNumber=1&pageSize=140"
         "&sortTypes=-1&sortColumns=REPORT_DATE"
     )
     rows = fetch_json(url)["result"]["data"]
@@ -208,7 +209,7 @@ def get_hk_01610_balance_sheet() -> dict:
     total_liab = items.get("总负债", 0.0)
     return {
         "report_date": latest[:10],
-        "currency": "CNY(中粮家佳康财报记账本位币为人民币)",
+        "currency": currency_note,
         "cash_cny": cash,
         "interest_debt_cny": interest_debt,
         "debt_breakdown": {
@@ -220,6 +221,36 @@ def get_hk_01610_balance_sheet() -> dict:
         "net_debt_cny": interest_debt - cash,
         "debt_ratio_pct": (total_liab / total_assets * 100.0) if total_assets else 0.0,
         "source_url": url,
+    }
+
+
+def get_dekon_segments() -> dict:
+    """德康农牧 2026 年中期业绩公告披露的分部营收结构（单位：亿元人民币）"""
+    return {
+        "latest_period": "2026-06-30",
+        "periods": {
+            "2026-06-30": [
+                {"item": "生猪板块", "revenue_yi": 78.29, "ratio_pct": 77.60, "profit_yi": None, "gross_margin_pct": None},
+                {"item": "家禽板块（黄羽肉鸡等）", "revenue_yi": 12.75, "ratio_pct": 12.64, "profit_yi": None, "gross_margin_pct": None},
+                {"item": "辅助产品（屠宰生鲜等）", "revenue_yi": 9.85, "ratio_pct": 9.76, "profit_yi": None, "gross_margin_pct": None},
+            ]
+        },
+        "source_url": "https://www.hkexnews.hk/（德康农牧《2026年中期业绩公告》，合并总营收100.89亿元人民币）",
+    }
+
+
+def get_whgroup_segments() -> dict:
+    """万洲国际 2025 年年报披露的分部营收与经营利润（原币为美元，按约7.0折算亿元人民币参考）"""
+    return {
+        "latest_period": "2025-12-31",
+        "periods": {
+            "2025-12-31": [
+                {"item": "肉制品分部（双汇+史密斯菲尔德，占经营利润82%+）", "revenue_yi": 992.46, "ratio_pct": 50.59, "profit_yi": 149.94, "gross_margin_pct": None},
+                {"item": "猪肉分部（含屠宰生鲜肉+自养生猪养殖）", "revenue_yi": 796.81, "ratio_pct": 40.62, "profit_yi": 40.46, "gross_margin_pct": None},
+                {"item": "其他业务（禽类、包装材料、物流等）", "revenue_yi": 172.55, "ratio_pct": 8.79, "profit_yi": None, "gross_margin_pct": None},
+            ]
+        },
+        "source_url": "https://www.hkexnews.hk/（万洲国际《2025年全年业绩公告》，原币总收入280.26亿美元、经营利润26.12亿美元，表中按7.0汇率折人民币参考）",
     }
 
 
@@ -455,16 +486,146 @@ SALES_DATA = {
         "weight_ref_kg": 119.8,
         "weight_note": "纯商品猪口径（不含另售仔猪与种猪），9–11月反推均重 117.3 / 120.6 / 121.3 kg，近3月销量加权均值 119.8 kg（高度贴近 120 kg 标猪）",
     },
+    "WENS": {
+        "vol_2025_full": 3544.67,       # 2025全年毛猪和鲜品销量3544.67万头（另售仔猪503.02万头，合计4047.69万头；为与2026口径一致采用毛猪和鲜品）
+        "vol_2025_12": 354.74,          # 2025年12月毛猪和鲜品销量354.74万头（另售仔猪101.55万头，合计456.29万头）
+        "vol_2026_1_11": 3335.71,       # 2026年1-11月累计销售肉猪（毛猪和鲜品）3335.71万头（11月358.82万头）
+        "avg_price_2026_11": 9.18,      # 2026年11月毛猪销售均价（元/kg）
+        "avg_price_2026_10": 9.78,      # 2026年10月毛猪销售均价（元/kg）
+        "avg_price_label": "毛猪销售均价（销量为毛猪+鲜品纯商品猪口径）",
+        "cost_mid_cny_kg": 11.80,       # 2026全年肉猪综合成本预期及下半年水平约5.9元/斤（11.8元/kg）
+        "cost_ref": "约11.8元/kg（约5.9元/斤，2026年综合成本水平）",
+        "cost_2027_cons": 11.80,
+        "cost_2027_cons_note": "保守情景：维持2026年约11.80元/kg（5.9元/斤）肉猪综合成本现状",
+        "cost_2027_est": 11.40,
+        "cost_2027_est_note": "随母猪PSY由27向30+提升与精益降本，中性情景2027年肉猪综合成本稳步下探至11.40元/kg（5.7元/斤）",
+        "cost_2027_design": 11.00,
+        "cost_2027_design_note": "4,200万头高产能利用率摊薄折旧与代养费优化，上限情景看齐11.00元/kg（5.5元/斤）",
+        "cap_2027_design": 4200.0,
+        "cap_2027_design_note": "紧密型“公司+现代养殖小区/农户”轻资产体系，结合现有猪场产能与PSY提升，2027满产上限按4,200万头测算",
+        "cap_2027_est": 3850.0,
+        "cap_2027_est_note": "2026年化毛猪鲜品约3,639万头，靠内生PSY提升稳步增产，中性情景预计2027年出栏约3,850万头",
+        "non_hog_val_yi": 280.0,        # 全国第一大黄羽肉鸡龙头(25年肉鸡营收348.5亿/毛利17.66亿；26H1营收174.3亿/毛利9.61亿逆周期盈利)+兽药+肉制品+设备
+        "hog_rev_ratio_pct": 62.16,     # 2025年报肉猪类营收645.34亿÷总营收1038.15亿=62.16%（26H1为57.00%）
+        "non_hog_note": "国内第一大黄羽肉鸡龙头（2025肉鸡营收348.50亿、毛利17.66亿；26H1营收174.32亿、毛利9.61亿稳健盈利）+兽药（25年毛利2.33亿）+肉制品+设备；保守按SOTP扣减非猪业务估值280.0亿元（占总市值约24.2%）",
+        "purity_note": "猪鸡双主业巨头（国内第2大猪企 + 第1大黄羽肉鸡龙头，26Q3负债率59.2%稳健）",
+        "sales_source": "温氏股份《2025年12月/2026年9-11月主产品销售情况简报》及《2026年三季报》（巨潮资讯网/深交所公告，口径为毛猪及鲜品）",
+        "weight_samples_3m": [
+            {"month": "2026-09", "vol_wan": 298.83, "rev_yi": 40.56, "price": 10.75},
+            {"month": "2026-10", "vol_wan": 325.72, "rev_yi": 41.02, "price": 9.78},
+            {"month": "2026-11", "vol_wan": 358.82, "rev_yi": 42.81, "price": 9.18},
+        ],
+        "weight_ref_kg": 128.4,
+        "weight_note": "毛猪和鲜品纯口径，9–11月反推均重 126.3 / 128.8 / 130.0 kg，近3月销量加权平滑均值 128.4 kg",
+    },
+    "DEKON": {
+        "vol_2025_full": 1022.44,       # 2025全年商品肉猪销量1022.44万头（总生猪含种猪仔猪1082.80万头）
+        "vol_2025_12": 102.87,          # 2025年12月商品肉猪销量102.87万头（总生猪110.96万头）
+        "vol_2026_1_11": 776.29,        # 官方月报最新披露至2026年8月：2026年1-8月累计商品肉猪776.29万头（7762.93千头）
+        "vol_ytd_months": 8,            # 1-8月累计（用于精确年化：776.29 ÷ 8 × 12 = 1164.44万头）
+        "vol_ttm_override": 1161.69,    # 2025.9-12月(1022.44 - 637.04 = 385.40) + 2026.1-8月(776.29) = 1161.69万头（官方滚动12月）
+        "avg_price_2026_11": None,      # 9-11月未发港交所月度快报；最新披露为2026年8月10.94元/kg（不与11月混列）
+        "avg_price_2026_10": None,
+        "avg_price_label": "最新月报披露至2026年8月（商品肉猪均价10.94元/kg、销量93.50万头/收入13.25亿，9-11月未发月报）",
+        "cost_mid_cny_kg": 11.50,       # 2026H1完全成本11.89 → 9月约11.6 → 10月降至约11.5元/kg，稳居行业第一梯队
+        "cost_ref": "约11.5元/kg（2026年10月调研，仅次于牧原）",
+        "cost_2027_cons": 11.50,
+        "cost_2027_cons_note": "保守情景：维持2026年10月约11.50元/kg完全成本现状",
+        "cost_2027_est": 11.20,
+        "cost_2027_est_note": "依托自主华系种猪体系与“二号家庭农场”轻资产模式，中性情景2027年完全成本进一步优化至11.20元/kg",
+        "cost_2027_design": 10.80,
+        "cost_2027_design_note": "1,350万头满产叠加疫病双阴净化红利，上限情景向10.80元/kg迈进",
+        "cap_2027_design": 1350.0,
+        "cap_2027_design_note": "轻资产“公司+家庭农场”平台模式扩张弹性大，2026年化已达1,164万头，上限按1,350万头测算",
+        "cap_2027_est": 1200.0,
+        "cap_2027_est_note": "2026年1-8月商品肉猪年化1,164万头，结合多家券商研报预测（1,150-1,200万头）取1,200万头作中性基准",
+        "non_hog_val_yi": 18.0,         # 黄羽肉鸡(25年销量8814万只/营收28.57亿；26H1营收12.75亿稳健盈利)+屠宰生鲜(26H1营收9.85亿转正)
+        "hog_rev_ratio_pct": 77.60,     # 26H1生猪板块营收78.29亿÷总营收100.89亿=77.60%
+        "non_hog_note": "黄羽肉鸡业务（2025营收28.57亿、26H1营收12.75亿且稳健盈利）+屠宰生鲜（26H1营收9.85亿、毛利转正）；结合港股估值环境保守SOTP扣减18.0亿元（占总市值约9.8%）",
+        "purity_note": "西南高成长低成本生猪+黄羽肉鸡平台（完全成本约11.5元/kg行业第一梯队，月报更新至2026年8月）",
+        "sales_source": "德康农牧《2025年8月/12月、2026年6-8月运营快报》《2026年中期业绩》及券商调研（港交所披露易，口径为商品肉猪）",
+        "weight_samples_3m": [
+            {"month": "2026-06", "vol_wan": 102.99, "rev_yi": 13.02, "price": 9.63},
+            {"month": "2026-07", "vol_wan": 91.87, "rev_yi": 12.38, "price": 10.44},
+            {"month": "2026-08", "vol_wan": 93.50, "rev_yi": 13.25, "price": 10.94},
+        ],
+        "weight_ref_kg": 130.0,
+        "weight_note": "按最新已披露的2026年6–8月商品肉猪官方月报反推，均重分别为 131.3 / 129.1 / 129.5 kg，近3月销量加权平滑值 130.0 kg（川渝大猪特征明显）",
+    },
+    "TECHBANK": {
+        "vol_2025_full": 666.35,        # 2025全年商品猪销量666.35万头（其中仔猪239.36万头，占35.9%）
+        "vol_2025_12": 66.23,           # 2025年12月销量66.23万头（其中仔猪23.80万头）
+        "vol_2026_1_11": 683.15,        # 2026年1-11月累计销售商品猪683.15万头（其中仔猪223.32万头，占32.7%）
+        "avg_price_2026_11": 8.00,      # 2026年11月综合销售均价8.00元/kg（其中商品肥猪均价8.22元/kg）
+        "avg_price_2026_10": 8.84,      # 2026年10月综合销售均价8.84元/kg（商品肥猪9.03元/kg）
+        "avg_price_label": "综合销售均价（11月肥猪8.22元/kg，销量含仔猪10.36万头占18.2%）",
+        "cost_mid_cny_kg": 12.50,       # 26H1育肥完全成本12.65元/kg（含空栏0.31），下半年优化至约12.4-12.5元/kg
+        "cost_ref": "约12.4-12.6元/kg（26H1育肥12.65，含空栏费）",
+        "cost_2027_cons": 12.50,
+        "cost_2027_cons_note": "保守情景：维持2026年下半年约12.50元/kg育肥完全成本现状",
+        "cost_2027_est": 12.20,
+        "cost_2027_est_note": "重整落地化解债务包袱并清退低效场线，中性情景2027年完全成本压降至12.20元/kg",
+        "cost_2027_design": 11.80,
+        "cost_2027_design_note": "通威集团入主协同饲料供应链+满产摊薄空栏折旧，上限情景下探至11.80元/kg",
+        "cap_2027_design": 750.0,
+        "cap_2027_design_note": "2026年化出栏已达745万头（含仔猪），重整聚焦高效场线后上限按750万头测算",
+        "cap_2027_est": 650.0,
+        "cap_2027_est_note": "清退低效产能、转向稳健育肥与合伙人模式，结合市场预期2027年中性出栏约650万头（含仔猪）",
+        "non_hog_val_yi": 3.0,          # 拾分味道食品25年营收27.81亿但毛利0.00亿(盈亏平衡)+饲料2.47亿/毛利0.25亿；保守扣减3.0亿
+        "hog_rev_ratio_pct": 65.07,     # 2025年报养殖营收56.54亿÷总营收86.89亿=65.07%
+        "non_hog_note": "食品深加工（拾分味道，2025营收27.81亿但毛利接近0）+少量对外饲料（毛利0.25亿），保守SOTP扣减3.0亿元；⚠️特别提示：26Q3负债率高达91.84%，通威集团领投约30亿预重整协议已签，当前市值尚未计入重整转增股本摊薄！",
+        "purity_note": "⚠️高负债预重整标的（26Q3负债率91.8%、通威拟入主重整；1-11月仔猪占32.7%，当前总股本未计重整转增摊薄）",
+        "sales_source": "天邦食品《2025年12月/2026年9-11月商品猪销售情况简报》《2026年三季报》及预重整进展公告（巨潮资讯网/深交所）",
+        "weight_samples_3m": [
+            {"month": "2026-09", "vol_wan": 50.34, "rev_yi": 4.62, "price": 9.97},
+            {"month": "2026-10", "vol_wan": 54.34, "rev_yi": 4.74, "price": 8.84},
+            {"month": "2026-11", "vol_wan": 56.85, "rev_yi": 4.20, "price": 8.00},
+        ],
+        "weight_ref_kg": 94.3,
+        "weight_note": "总销量含约16%–18%仔猪（1-11月仔猪占32.7%），9–11月综合反推均重 92.1 / 98.6 / 92.3 kg，近3月销量加权综合均重 94.3 kg（已自然折算仔猪权重，避免按120kg虚增利润）",
+    },
+    "WHGROUP": {
+        "vol_2025_full": 1250.0,        # 全球自有生猪出栏估算：美国史密斯菲尔德官方2025内部出栏1,110万头 + 欧洲/中国自养约140万头
+        "vol_2025_12": 100.0,           # 非月报披露企业，采用年度/中期口径估算
+        "vol_2026_1_11": 1180.0,        # 2026年化自有出栏估算约1,180万头（2026年10月美国再出售4万头母猪缩减约90万头年产能）
+        "vol_ytd_months": 12,           # 直接按年化口径计（1180 ÷ 12 × 12 = 1180万头）
+        "vol_ttm_override": 1215.0,     # 2025(1250)与2026年化(1180)平滑估算约1,215万头（全球业务不发中国月报）
+        "avg_price_2026_11": None,      # 全球猪肉食品巨头，不发布中国月度公斤猪价简报
+        "avg_price_2026_10": None,
+        "avg_price_label": "全球业务不按月披露中国公斤猪价（生猪养殖主在北美史密斯菲尔德 SFD 及欧洲）",
+        "cost_mid_cny_kg": 11.50,       # 美国玉米豆粕体系养殖成本折合人民币约11.5元/kg（受美元汇率与北美粮价影响）
+        "cost_ref": "约11.5元/kg（北美史密斯菲尔德体系估算）",
+        "cost_2027_cons": 11.80,
+        "cost_2027_cons_note": "保守情景：考虑欧美人力与饲料波动，按11.80元/kg折人民币估算",
+        "cost_2027_est": 11.50,
+        "cost_2027_est_note": "剥离北美高成本低效猪场后，中性情景按11.50元/kg折人民币测算（注：售价锚定北美/全球而非国内猪价）",
+        "cost_2027_design": 11.00,
+        "cost_2027_design_note": "北美低粮价与轻资产合同养殖优化情景按11.00元/kg测算",
+        "cap_2027_design": 1200.0,
+        "cap_2027_design_note": "集团奉行收缩上游自养战略，上限按现有美欧中保留产能约1,200万头测算",
+        "cap_2027_est": 1050.0,
+        "cap_2027_est_note": "史密斯菲尔德明确将美国自养向1,000万头以下收缩（2026年10月再减90万头），中性按全球约1,050万头测算",
+        "non_hog_val_yi": 630.0,        # ⚠️总市值约745亿人民币，肉制品(双汇+史密斯菲尔德)贡献82%+经营利润(仅持70.3%双汇发展市值即超550亿)+庞大屠宰业务，默认SOTP扣减630亿(约85%)
+        "hog_rev_ratio_pct": 15.00,     # 2025肉制品占营收50.6%/经营利润82%+，猪肉分部含大量外购屠宰，纯自养生猪占比极低（约15%资产/估值参考权重）
+        "non_hog_note": "⚠️非纯猪企提示：全球最大猪肉食品巨头，肉制品（中国双汇+美国史密斯菲尔德）贡献集团82%+经营利润（仅控股70.3%的A股双汇发展股权市值已超550亿元），外加全球年屠宰超4,000万头生鲜业务；默认SOTP扣减非猪业务630亿元（占总市值约85%），保留约115亿对应上游自养生猪，建议在顶部SOTP面板按个人估值微调",
+        "purity_note": "⚠️全球肉制品+屠宰龙头（双汇+史密斯菲尔德 SFD，肉制品占利润82%+，自养生猪正主动收缩且主在北美，不与国内猪价同步）",
+        "sales_source": "万洲国际《2025年报》《2026年中期业绩》及史密斯菲尔德(NASDAQ:SFD)财报（港交所披露易，自养出栏为美欧中合计估算）",
+        "weight_samples_3m": [],
+        "weight_ref_kg": 125.0,
+        "weight_note": "全球业务不发中国月报，美国史密斯菲尔德及欧洲商品猪出栏均重常规偏大，参考 125.0 kg/头（可在表内自定微调）",
+    },
 }
 
 
 def compute_weight_metrics(sales: dict) -> dict:
-    """根据9-11月官方月度销售简报反推各月头均销售重量与近3月销量加权平滑均重"""
+    """根据官方月度销售简报反推各月头均销售重量与近3月销量加权平滑均重"""
     samples = sales.get("weight_samples_3m") or []
     detail = []
     tot_kg_wan = 0.0
     tot_vol_wan = 0.0
     w_nov = None
+    latest_m = None
+    latest_w = None
     for s in samples:
         vol = float(s["vol_wan"])
         rev = float(s["rev_yi"])
@@ -481,6 +642,8 @@ def compute_weight_metrics(sales: dict) -> dict:
         })
         tot_kg_wan += w_kg * vol
         tot_vol_wan += vol
+        latest_m = s["month"]
+        latest_w = round(w_kg, 1)
         if s["month"] == "2026-11":
             w_nov = round(w_kg, 1)
     w_3m = round(tot_kg_wan / tot_vol_wan, 1) if tot_vol_wan > 0 else None
@@ -488,6 +651,8 @@ def compute_weight_metrics(sales: dict) -> dict:
     return {
         "weight_samples_detail": detail,
         "weight_2026_11_kg": w_nov,
+        "weight_latest_month": latest_m,
+        "weight_latest_kg": latest_w,
         "weight_3m_avg_kg": w_3m,
         "weight_2027_default_kg": round(w_default, 1),
         "weight_inferred": w_3m is not None,
@@ -528,35 +693,47 @@ def main():
 
         bs_map = {
             "MUYUAN": safe_fetch(get_a_balance_sheet, "SZ002714", "balance_sheets", "MUYUAN"),
+            "WENS": safe_fetch(get_a_balance_sheet, "SZ300498", "balance_sheets", "WENS"),
+            "DEKON": safe_fetch(lambda c: get_hk_balance_sheet(c, "CNY(德康农牧财报记账本位币为人民币)"), "02419.HK", "balance_sheets", "DEKON"),
             "JUXING": safe_fetch(get_a_balance_sheet, "SH603477", "balance_sheets", "JUXING"),
-            "COFCO": safe_fetch(get_hk_01610_balance_sheet, None, "balance_sheets", "COFCO"),
+            "COFCO": safe_fetch(lambda c: get_hk_balance_sheet(c, "CNY(中粮家佳康财报记账本位币为人民币)"), "01610.HK", "balance_sheets", "COFCO"),
             "DONGRUI": safe_fetch(get_a_balance_sheet, "SZ001201", "balance_sheets", "DONGRUI"),
             "TANGRENSHEN": safe_fetch(get_a_balance_sheet, "SZ002567", "balance_sheets", "TANGRENSHEN"),
             "NEWHOPE": safe_fetch(get_a_balance_sheet, "SZ000876", "balance_sheets", "NEWHOPE"),
+            "TECHBANK": safe_fetch(get_a_balance_sheet, "SZ002124", "balance_sheets", "TECHBANK"),
+            "WHGROUP": safe_fetch(lambda c: get_hk_balance_sheet(c, "CNY(万洲国际原币美元，东方财富港股财报已折算人民币)"), "00288.HK", "balance_sheets", "WHGROUP"),
         }
 
         seg_map = {
             "MUYUAN": safe_fetch(get_a_segments, "SZ002714", "segments", "MUYUAN"),
+            "WENS": safe_fetch(get_a_segments, "SZ300498", "segments", "WENS"),
+            "DEKON": get_dekon_segments(),
             "JUXING": safe_fetch(get_a_segments, "SH603477", "segments", "JUXING"),
             "COFCO": get_cofco_segments(),
             "DONGRUI": safe_fetch(get_a_segments, "SZ001201", "segments", "DONGRUI"),
             "TANGRENSHEN": safe_fetch(get_a_segments, "SZ002567", "segments", "TANGRENSHEN"),
             "NEWHOPE": safe_fetch(get_a_segments, "SZ000876", "segments", "NEWHOPE"),
+            "TECHBANK": safe_fetch(get_a_segments, "SZ002124", "segments", "TECHBANK"),
+            "WHGROUP": get_whgroup_segments(),
         }
 
     hkd_to_cny = fx["rate_used"]
     muyuan_a_cap_yi = quotes["002714.SZ"]["mkt_cap_orig"] / 1e8
 
-    # 构建计算列表：A/H 分别计算，并附牧原 A+H 合并真实总市值参考行
+    # 构建计算列表：A/H 分别计算，并附牧原 A+H 合并真实总市值参考行（按头部梯队与清晰对比顺序排列）
     entities = [
         ("002714.SZ", "牧原股份(A股)", "MUYUAN", "A股单市场口径(A股价×总股本)"),
         ("02714.HK", "牧原股份(H股)", "MUYUAN", "H股单市场口径(H股价×汇率×总股本)"),
         ("MUYUAN_AH", "牧原股份(A+H合并参考)", "MUYUAN", "真实合并市值(A股股本×A股价+H股股本×H股价×汇率)"),
+        ("300498.SZ", "温氏股份(A股)", "WENS", "A股单市场口径"),
+        ("02419.HK", "德康农牧(H股)", "DEKON", "H股单市场口径(港币折人民币)"),
         ("603477.SH", "巨星农牧(A股)", "JUXING", "A股单市场口径"),
-        ("01610.HK", "中粮家佳康(H股)", "COFCO", "H股单市场口径(港币折人民币)"),
-        ("001201.SZ", "东瑞股份(A股)", "DONGRUI", "A股单市场口径"),
-        ("002567.SZ", "唐人神(A股)", "TANGRENSHEN", "A股单市场口径"),
         ("000876.SZ", "新希望(A股)", "NEWHOPE", "A股单市场口径"),
+        ("01610.HK", "中粮家佳康(H股)", "COFCO", "H股单市场口径(港币折人民币)"),
+        ("002567.SZ", "唐人神(A股)", "TANGRENSHEN", "A股单市场口径"),
+        ("002124.SZ", "天邦食品(A股)", "TECHBANK", "A股单市场口径(未计预重整转增摊薄)"),
+        ("001201.SZ", "东瑞股份(A股)", "DONGRUI", "A股单市场口径"),
+        ("00288.HK", "万洲国际(H股)", "WHGROUP", "H股单市场口径(港币折人民币，非猪肉制品占比极高)"),
     ]
 
     results = []
@@ -565,8 +742,9 @@ def main():
         wt_info = compute_weight_metrics(sales)
         bs = bs_map[comp_key]
         vol_2025 = sales["vol_2025_full"]
-        vol_ttm = round(sales["vol_2025_12"] + sales["vol_2026_1_11"], 2)
-        vol_2026_ann = round(sales["vol_2026_1_11"] / 11.0 * 12.0, 2)
+        ytd_months = int(sales.get("vol_ytd_months", 11))
+        vol_ttm = round(sales["vol_ttm_override"], 2) if sales.get("vol_ttm_override") else round(sales["vol_2025_12"] + sales["vol_2026_1_11"], 2)
+        vol_2026_ann = round(sales["vol_2026_1_11"] / float(ytd_months) * 12.0, 2)
         cap_2027_cons = vol_2026_ann
         cap_2027_design = sales["cap_2027_design"]
         cap_2027_est = sales["cap_2027_est"]
@@ -653,6 +831,8 @@ def main():
             "均价口径": sales["avg_price_label"],
             "11月公斤价差_均价减成本(元/kg)": spread_11,
             "11月推算均重(kg/头)": wt_info["weight_2026_11_kg"],
+            "最新月报均重月份": wt_info["weight_latest_month"],
+            "最新月报推算均重(kg/头)": wt_info["weight_latest_kg"],
             "近3月平滑均重(kg/头)": wt_info["weight_3m_avg_kg"],
             "2027默认均重(kg/头)": wt_info["weight_2027_default_kg"],
             "均重口径说明": sales["weight_note"],
@@ -695,8 +875,12 @@ def main():
     sales_data_out = {}
     for ck, sv in SALES_DATA.items():
         s_copy = dict(sv)
-        s_copy["cap_2027_cons"] = round(sv["vol_2026_1_11"] / 11.0 * 12.0, 2)
-        s_copy["cap_2027_cons_note"] = f"保守情景直接采用 2026年化出栏（{s_copy['cap_2027_cons']} 万头，即 2026年1-11月 ÷ 11 × 12），不给额外扩产假设"
+        ym = int(sv.get("vol_ytd_months", 11))
+        s_copy["cap_2027_cons"] = round(sv["vol_2026_1_11"] / float(ym) * 12.0, 2)
+        if ym == 12:
+            s_copy["cap_2027_cons_note"] = f"保守情景直接采用 2026年化自有出栏估算（{s_copy['cap_2027_cons']} 万头），不给额外扩产假设"
+        else:
+            s_copy["cap_2027_cons_note"] = f"保守情景直接采用 2026年化出栏（{s_copy['cap_2027_cons']} 万头，即 2026年1-{ym}月 ÷ {ym} × 12），不给额外扩产假设"
         s_copy.update(compute_weight_metrics(sv))
         sales_data_out[ck] = s_copy
 

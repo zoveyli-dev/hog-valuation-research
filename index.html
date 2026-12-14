@@ -1677,11 +1677,11 @@
               <input type="number" min="60" max="200" step="1" value="120" class="mini-num-input" style="width:50px;" id="inpWeight27" aria-label="行业统一基准出栏体重" title="关闭「差异均重」时全行业按此统一体重测算；直接修改此值将自动切换为统一均重" />
               <span>kg</span>
             </span>
-            <label class="inline-check" title="默认开启：采用各企业 2026年9–11月官方简报反推的近3月销量加权均重（牧原128.0 / 巨星140.6 / 东瑞121.6 / 新希望119.8 / 中粮与唐人神参考120.0 kg）；取消勾选则全行业按基准均重拉平">
+            <label class="inline-check" title="默认开启：采用各企业近3月官方简报反推的销量加权均重（巨星140.6 / 德康130.0 / 温氏128.4 / 牧原128.0 / 东瑞121.6 / 新希望119.8 / 天邦含仔猪94.3 / 万洲参考125 / 中粮与唐人神参考120 kg）；取消勾选则全行业按基准均重拉平">
               <input type="checkbox" id="chkDiffWeight" checked />
               <span>差异均重</span>
             </label>
-            <label class="inline-check" title="相对全国基准的历史区域溢价：东瑞+2.0元、巨星+0.8元、其余+0元">
+            <label class="inline-check" title="相对全国基准的历史区域溢价：东瑞+2.0元、巨星+0.8元、德康+0.6元、温氏+0.2元、其余+0元">
               <input type="checkbox" id="chkRegionalPremium" checked />
               <span>区域溢价</span>
             </label>
@@ -1832,35 +1832,51 @@
       const STORAGE_KEY = "hog_research_2027_custom_v1";
       const COMP_LABELS = {
         MUYUAN: "牧原股份",
+        WENS: "温氏股份",
+        DEKON: "德康农牧",
         JUXING: "巨星农牧",
+        NEWHOPE: "新希望",
         COFCO: "中粮家佳康",
-        DONGRUI: "东瑞股份",
         TANGRENSHEN: "唐人神",
-        NEWHOPE: "新希望"
+        TECHBANK: "天邦食品",
+        DONGRUI: "东瑞股份",
+        WHGROUP: "万洲国际"
       };
       const REGIONAL_PREMIUM = {
         MUYUAN: 0.0,
+        WENS: 0.2,
+        DEKON: 0.6,
         JUXING: 0.8,
+        NEWHOPE: 0.0,
         COFCO: 0.0,
-        DONGRUI: 2.0,
         TANGRENSHEN: 0.0,
-        NEWHOPE: 0.0
+        TECHBANK: 0.0,
+        DONGRUI: 2.0,
+        WHGROUP: 0.0
       };
       const DEFAULT_COST_2027_DESIGN = {
         MUYUAN: 10.50,
+        WENS: 11.00,
+        DEKON: 10.80,
         JUXING: 11.00,
+        NEWHOPE: 11.20,
         COFCO: 11.80,
-        DONGRUI: 12.00,
         TANGRENSHEN: 12.00,
-        NEWHOPE: 11.20
+        TECHBANK: 11.80,
+        DONGRUI: 12.00,
+        WHGROUP: 11.00
       };
       const DEFAULT_WEIGHT_2027_3M = {
         MUYUAN: 128.0,
+        WENS: 128.4,
+        DEKON: 130.0,
         JUXING: 140.6,
+        NEWHOPE: 119.8,
         COFCO: 120.0,
-        DONGRUI: 121.6,
         TANGRENSHEN: 120.0,
-        NEWHOPE: 119.8
+        TECHBANK: 94.3,
+        DONGRUI: 121.6,
+        WHGROUP: 125.0
       };
       const SCENARIO_PRICES_2027 = {
         conservative: 13.0,
@@ -1922,10 +1938,14 @@
 
       function inferCompKey(code) {
         if (code.includes("2714")) return "MUYUAN";
+        if (code.includes("300498")) return "WENS";
+        if (code.includes("02419")) return "DEKON";
         if (code.includes("603477")) return "JUXING";
         if (code.includes("01610")) return "COFCO";
         if (code.includes("002567")) return "TANGRENSHEN";
         if (code.includes("000876")) return "NEWHOPE";
+        if (code.includes("002124")) return "TECHBANK";
+        if (code.includes("00288")) return "WHGROUP";
         return "DONGRUI";
       }
 
@@ -2455,7 +2475,7 @@
         document.getElementById("metaStrip").innerHTML = `
           <span><span class="status-dot"></span>${timeLabel}</span>
           <span>汇率 <strong class="num">1 HKD = ${fx.rate_used.toFixed(4)} CNY</strong></span>
-          <span>财报 <strong>26Q3 / 中粮26H1</strong></span>
+          <span>财报 <strong>A股26Q3 / 港股26H1</strong></span>
           <span>月报 <strong>2026年11月</strong></span>
         `;
       }
@@ -2766,6 +2786,11 @@
             pctHtml = `<div class="cell-sub ${pCls}">${pc > 0 ? "+" : ""}${pc.toFixed(2)}%</div>`;
           }
 
+          const noPriceMain = r._compKey === "DEKON" ? "8月 10.94" : (r._compKey === "WHGROUP" ? "全球业务" : "未披露");
+          const noPriceSub = r._compKey === "DEKON"
+            ? "未发11月 · 129.5kg"
+            : (r._compKey === "WHGROUP" ? "北美史密斯菲尔德" : "含仔猪41.5%");
+
           return `
             <tr class="${isRef ? 'row-ref' : ''}" data-idx="${idx}" data-code="${escHtml(r["代码"])}">
               <td>
@@ -2787,7 +2812,7 @@
               <td class="num" title="${escHtml(priceTitle)}">
                 ${hasPrice
                   ? `<div class="cell-main">${p11.toFixed(2)}</div><div class="cell-sub"><span class="${momCls}">${momSign}${mom.toFixed(1)}%</span>${weightSubTag}</div>`
-                  : `<div class="cell-main" style="color:var(--ink-muted);font-weight:500;">未披露</div><div class="cell-sub">含仔猪41.5%</div>`}
+                  : `<div class="cell-main" style="color:var(--ink-muted);font-weight:500;">${noPriceMain}</div><div class="cell-sub">${noPriceSub}</div>`}
               </td>
               <td class="num" title="${escHtml(r["参考完全成本"])}">
                 <div class="cell-main" style="color:var(--ink-secondary)">${escHtml(costShort)}</div>
@@ -2823,8 +2848,8 @@
         document.getElementById("barChartSubtitle").textContent = `${meta.label} · 市值(${getHogCapModeShortLabel()}) · 点击柱体查溯源`;
 
         const showEv = state.showEv;
-        const W = showEv ? 660 : 920;
-        const H = 278;
+        const W = showEv ? Math.max(660, rows.length * 64) : Math.max(920, rows.length * 76);
+        const H = 282;
         const pad = { top: 24, right: 20, bottom: 52, left: 50 };
         const plotW = W - pad.left - pad.right;
         const plotH = H - pad.top - pad.bottom;
@@ -2862,7 +2887,7 @@
           const mcFill = isRef ? "#5b6eae" : "#1e3a5f";
           const debtFill = isRef ? "#b4c2f0" : "#e59a24";
 
-          const shortLabel = r["简称"].replace("牧原股份", "牧原").replace("合并参考", "合并");
+          const shortLabel = r["简称"].replace("牧原股份", "牧原").replace("中粮家佳康", "中粮").replace("合并参考", "合并");
           const labelParts = shortLabel.includes("(")
             ? [shortLabel.split("(")[0], "(" + shortLabel.split("(")[1]]
             : [shortLabel, ""];
@@ -3084,10 +3109,18 @@
           const prem = getCompanyPremium(r._compKey);
           const priceSub = prem > 0 ? `含溢价 +${prem.toFixed(1)}` : "行业基准";
           const w11 = r["11月推算均重(kg/头)"];
+          const wLatest = r["最新月报推算均重(kg/头)"];
+          const wLatestM = r["最新月报均重月份"];
           let weightSub = "统一基准";
           if (state.useDiffWeight) {
-            if (w11 !== null && w11 !== undefined) weightSub = `11月 ${w11.toFixed(1)}`;
-            else weightSub = r._compKey === "TANGRENSHEN" ? "肥猪参考" : "标猪参考";
+            if (w11 !== null && w11 !== undefined) {
+              weightSub = r._compKey === "TECHBANK" ? `含仔猪 · 11月${w11.toFixed(0)}` : `11月 ${w11.toFixed(1)}`;
+            } else if (wLatest !== null && wLatest !== undefined && wLatestM) {
+              const mNum = parseInt(String(wLatestM).slice(5, 7), 10);
+              weightSub = `${mNum}月 ${wLatest.toFixed(1)}`;
+            } else {
+              weightSub = r._compKey === "TANGRENSHEN" ? "肥猪参考" : (r._compKey === "WHGROUP" ? "北美参考" : "标猪参考");
+            }
           }
 
           const volCell = isEdit
@@ -3238,8 +3271,8 @@
         }
 
         const metric = state.projChartMetric;
-        const W = 940;
-        const H = 264;
+        const W = Math.max(940, rows.length * 80);
+        const H = 268;
         const pad = { top: 28, right: 24, bottom: 50, left: 54 };
         const plotW = W - pad.left - pad.right;
         const plotH = H - pad.top - pad.bottom;
@@ -3290,7 +3323,7 @@
         rows.forEach((r, idx) => {
           const xCenter = pad.left + slotW * idx + slotW / 2;
           const x = xCenter - barW / 2;
-          const shortLabel = r["简称"].replace("牧原股份", "牧原").replace("合并参考", "合并");
+          const shortLabel = r["简称"].replace("牧原股份", "牧原").replace("中粮家佳康", "中粮").replace("合并参考", "合并");
           const labelParts = shortLabel.includes("(")
             ? [shortLabel.split("(")[0], "(" + shortLabel.split("(")[1]]
             : [shortLabel, ""];
@@ -3369,7 +3402,7 @@
         body.classList.toggle("hidden", state.matrixCollapsed);
         btnCol.textContent = state.matrixCollapsed ? "展开" : "收起";
 
-        const premNote = state.useRegionalPremium ? "含区域溢价(东瑞+2.0/巨星+0.8)" : "全行业统一猪价";
+        const premNote = state.useRegionalPremium ? "含区域溢价(东瑞+2.0/巨星+0.8/德康+0.6/温氏+0.2)" : "全行业统一猪价";
         const weightNote = state.useDiffWeight ? "企别平滑均重(9–11月)" : `统一均重 ${state.weightKg2027}kg`;
         const srcNote = state.showTableCustom ? "表内自定假设" : `${getBaselineLabel()}情景出栏/成本`;
         document.getElementById("peMatrixSubtitle").textContent = `${srcNote} · ${weightNote} · ${premNote} · 纯养猪免税`;
@@ -3453,9 +3486,13 @@
         const byCode = Object.fromEntries(selected.map((r) => [r["代码"], r]));
         const myA = byCode["002714.SZ"];
         const myH = byCode["02714.HK"];
+        const wens = byCode["300498.SZ"];
+        const dk = byCode["02419.HK"];
         const cf = byCode["01610.HK"];
         const trs = byCode["002567.SZ"];
         const nh = byCode["000876.SZ"];
+        const tb = byCode["002124.SZ"];
+        const wh = byCode["00288.HK"];
 
         const items = [];
         const teaserParts = [];
@@ -3477,6 +3514,26 @@
           const ahDisc = ((myA._hogCapYi - myH._hogCapYi) / myA._hogCapYi * 100).toFixed(1);
           items.push(`<li><strong>牧原 H/A 折价 ${ahDisc}%：</strong>H 股生猪头均${state.showEv ? "EV" : "市值"} <strong class="num">${fmtInt(state.showEv ? myHM.ev : myHM.mc)} 元</strong>（A 股 ${fmtInt(state.showEv ? myAM.ev : myAM.mc)} 元），叠加约 11.4 元/kg 行业最低成本。</li>`);
           teaserParts.unshift(`牧原 H/A 折价 ${ahDisc}%`);
+        }
+
+        if (wens) {
+          const wM = getBasisMetrics(wens, state.basis);
+          items.push(`<li><strong>温氏股份猪鸡双龙头：</strong>SOTP 扣减第一大黄羽肉鸡等非猪资产 280 亿后生猪头均市值 <strong class="num">${fmtInt(wM.mc)} 元</strong>${state.showEv ? `（头均 EV ${fmtInt(wM.ev)} 元）` : ""}，26Q3 负债率 <strong>${wens["资产负债率(%)"].toFixed(1)}%</strong> 保持稳健。</li>`);
+        }
+
+        if (dk) {
+          const dkM = getBasisMetrics(dk, state.basis);
+          items.push(`<li><strong>德康农牧轻资产低成本：</strong>10 月完全成本约 <strong>11.5 元/kg</strong>（仅次牧原），6–8 月推算平滑均重 <strong>130.0 kg</strong>，${meta.short}生猪头均市值 <strong class="num">${fmtInt(dkM.mc)} 元</strong>${state.showEv ? `（头均 EV ${fmtInt(dkM.ev)} 元）` : ""}。</li>`);
+        }
+
+        if (tb) {
+          const tbM = getBasisMetrics(tb, state.basis);
+          items.push(`<li><strong>⚠️ 天邦食品重整风险提示：</strong>26Q3 负债率高达 <strong>${tb["资产负债率(%)"].toFixed(1)}%</strong>，通威领投近 30 亿预重整协议已签，当前头均市值（<strong class="num">${fmtInt(tbM.mc)} 元</strong>）<strong>未计入重整转增股本摊薄</strong>；且含 32.7% 仔猪，2027 默认按含仔猪综合均重 <strong>94.3 kg</strong> 折算。</li>`);
+        }
+
+        if (wh) {
+          const whM = getBasisMetrics(wh, state.basis);
+          items.push(`<li><strong>⚠️ 万洲国际非纯猪企提示：</strong>全球肉制品龙头（双汇+史密斯菲尔德肉制品占经营利润 <strong>82%+</strong>），自养生猪主在北美且正主动收缩；默认 SOTP 扣减非猪 630 亿后参考头均市值 <strong class="num">${fmtInt(whM.mc)} 元</strong>，请在顶部 SOTP 面板按个人估值微调。</li>`);
         }
 
         if (cf) {
@@ -3502,7 +3559,7 @@
         document.getElementById("globalSourceSummary").innerHTML = `
           <div><strong>行情：</strong>东方财富 / 腾讯财经实时接口（<a href="${escHtml(state.snapshot.quote_url)}" target="_blank" rel="noopener">快照接口</a>）</div>
           <div><strong>汇率：</strong>1 HKD = <span class="num">${fx.rate_used.toFixed(4)}</span> CNY（<a href="${escHtml(fx.source_url)}" target="_blank" rel="noopener">接口</a>）</div>
-          <div><strong>财报与月报：</strong>A股 2026Q3 / 中粮 2026H1（人民币记账）；出栏与均价取自交易所 2025.12–2026.11 官方月度简报。</div>
+          <div><strong>财报与月报：</strong>A股 2026Q3 / 港股 2026H1（东方财富已统一折人民币）；出栏与均价取自交易所官方月度简报（德康更新至 2026.8，万洲采用美欧中年度/中期自养估算）。</div>
         `;
       }
 
@@ -3654,7 +3711,7 @@
           <div class="audit-section">
             <h4>一、双视图设计（客观现状 vs 2027 测算彻底分离）</h4>
             <ul class="guide-list">
-              <li><strong>现状估值与财务（默认视图）：</strong>聚焦客观披露事实，覆盖牧原股份（A/H 分别计算 + A+H 合并参考）、巨星农牧、中粮家佳康、东瑞股份、唐人神、新希望；13 列一屏看全、零横向滚动，支持切换 <strong>TTM / 26年化 / 25全年</strong>。</li>
+              <li><strong>现状估值与财务（默认视图）：</strong>聚焦客观披露事实，覆盖牧原（A/H/合并）、温氏、德康、巨星、新希望、中粮家佳康、唐人神、天邦、东瑞、万洲国际共 10 家猪企（12 行）；13 列一屏看全，支持切换 <strong>TTM / 26年化 / 25全年</strong>。</li>
               <li><strong>2027 盈利与估值测算（独立建模工作台）：</strong>点击顶部蓝色标签一键切换；内置 <strong>保守（26年化+现状成本+13元）/ 中性（14元）/ 上限（设计满产+最优成本+16元）</strong> 三档联动情景，配备独立 2027 测算表、实时跳动对比柱状图及 <strong>13–17 元/kg PE 敏感性矩阵</strong>。</li>
             </ul>
           </div>
@@ -3663,7 +3720,7 @@
             <h4>二、核心交互功能</h4>
             <ul class="guide-list">
               <li><strong>↻ 刷新股价（右上角）：</strong>盘中点击可 1 秒拉取最新 A/H 实时股价、当日涨跌幅与港币汇率，自动重算两套视图的全部头均市值、EV 与 27E PE。</li>
-              <li><strong>表内自定与差异均重（2027 视图内）：</strong>默认开启「差异均重」，按 2026 年 9–11 月官方简报反推的近 3 月销量加权平滑均重测算（如巨星 140.6kg、牧原 128.0kg、东瑞 121.6kg、新希望 119.8kg；中粮与唐人神参考 120kg），取消勾选可一键拉平为统一 120kg；开启「表内自定」还可逐企直接修改 <strong>27出栏、27成本、27卖价与 27均重</strong>，图表与 PE 矩阵同步实时联动。</li>
+              <li><strong>表内自定与差异均重（2027 视图内）：</strong>默认开启「差异均重」，按各企近 3 月官方简报反推的销量加权平滑均重测算（如巨星 140.6kg、德康 130.0kg、温氏 128.4kg、牧原 128.0kg、东瑞 121.6kg、新希望 119.8kg、天邦含仔猪 94.3kg；万洲参考 125kg、中粮与唐人神参考 120kg），取消勾选可一键拉平为统一 120kg；开启「表内自定」还可逐企直接修改 <strong>27出栏、27成本、27卖价与 27均重</strong>，图表与 PE 矩阵同步实时联动。</li>
               <li><strong>全局共享筛选：</strong>顶部「选择股票」、「EV」开关与「市值: SOTP ⚙」（扣除非生猪业务估值）在两套视图间实时共享。</li>
               <li><strong>表内排序与溯源：</strong>两张表均支持点击任意列标题三态排序（升序 / 降序 / 默认）；点击任意行、柱体或「溯源」可查看 F10 主营分部、有息负债明细与官方公告出处。</li>
             </ul>
