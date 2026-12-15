@@ -5,3 +5,6 @@ __pycache__/
 Thumbs.db
 .vscode/
 .idea/
+local_autopost/
+cover_maker.html
+bilibili_cover_illustration_bg.svg

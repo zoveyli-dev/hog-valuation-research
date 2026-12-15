@@ -1468,6 +1468,43 @@
       .stock-filter-popover { right: auto; left: 0; max-width: calc(100vw - 28px); }
       .accordion-teaser { display: none; }
     }
+
+    /* ── Clean Table Screenshot Mode (?shot=table) ─────────── */
+    body.shot-table-mode {
+      background: #f1f5f9;
+    }
+    body.shot-table-mode .page {
+      max-width: 1220px;
+      padding: 20px 24px 16px;
+    }
+    body.shot-table-mode .topbar {
+      margin-bottom: 12px;
+      padding-bottom: 12px;
+    }
+    body.shot-table-mode .topbar-actions,
+    body.shot-table-mode .toolbar,
+    body.shot-table-mode #hogStripPanel,
+    body.shot-table-mode #kpiGrid,
+    body.shot-table-mode #viewProj27,
+    body.shot-table-mode #notesCard,
+    body.shot-table-mode #btnToggleCharts,
+    body.shot-table-mode #chartsGrid,
+    body.shot-table-mode #viewCurrent > section.card:last-of-type {
+      display: none !important;
+    }
+    body.shot-table-mode #mainTable th:last-child,
+    body.shot-table-mode #mainTable td:last-child,
+    body.shot-table-mode .sort-ind {
+      display: none !important;
+    }
+    body.shot-table-mode .card {
+      box-shadow: 0 6px 24px rgba(15, 23, 42, 0.06);
+      margin-bottom: 10px;
+    }
+    body.shot-table-mode .footer {
+      padding: 6px 0 0;
+      font-size: 11.5px;
+    }
   </style>
 </head>
 <body>
@@ -4207,7 +4244,21 @@
         loadSaved2027();
         checkMatchesCurrentScenario();
       }
+      const urlParams = new URLSearchParams(location.search || "");
+      const excludeParam = urlParams.get("exclude");
+      if (excludeParam && state.snapshot) {
+        const exSet = new Set(excludeParam.split(",").map((s) => s.trim()).filter(Boolean));
+        state.selectedCodes = getAllCodes().filter((c) => !exSet.has(c));
+      }
+      if (urlParams.get("shot") === "table") {
+        state.activeView = "current";
+        document.body.classList.add("shot-table-mode");
+      }
       renderAll();
+      if (urlParams.get("shot") === "table") {
+        document.getElementById("tableContextHint").textContent =
+          `${BASIS_META[state.basis].short} · ${getHogCapModeShortLabel()} 纯养猪口径 · 均价/成本单位 元/kg · 在线看板 hog-valuation-research.pages.dev`;
+      }
 
       if (location.protocol === "http:" || location.protocol === "https:") {
         fetch("./raw_snapshot.json?t=" + Date.now())
