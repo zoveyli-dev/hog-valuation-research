@@ -1,6 +1,6 @@
 # A/H 股生猪养殖企业头均市值与头均 EV 调研看板
 
-纯静态、可溯源的 A/H 股生猪养殖估值调研网页与每日盘后 B 站自动发布工具，共覆盖 **10 家上市猪企 / 12 行口径**：
+纯静态、可溯源的 A/H 股生猪养殖估值调研网页与每周五盘后 B 站自动发布工具，共覆盖 **10 家上市猪企 / 12 行口径**：
 
 - **牧原股份**（`002714.SZ` A 股、`02714.HK` H 股、以及 `002714.SZ+02714.HK` A+H 合并参考）
 - **温氏股份**（`300498.SZ`）
@@ -41,9 +41,9 @@ python fetch_hog_valuation.py --local
 2. [.github/workflows/update.yml](.github/workflows/update.yml) 在每个工作日 **16:35（北京时间）** 自动拉取收盘数据并提交 `data.js`、`raw_snapshot.json`、`hog_valuation_data.csv`，触发 Cloudflare Pages 自动重部署。
 3. 每月初上市公司发布新一期月度销售简报后，更新 `fetch_hog_valuation.py` 中的 `SALES_DATA` 并推送即可。
 
-## 本地 B 站每日 18:00 自动发布（`local_autopost/`）
+## 本地 B 站每周五 18:00 自动发布（`local_autopost/`）
 
-通过本机 Edge + Playwright 持久化登录态自动生成 2x 高清表格截图（默认排除 `A+H 合并牧原` 与 `万洲国际`）并发布图文动态：
+通过本机 Edge + Playwright 持久化登录态自动生成 2x 高清表格截图（默认排除 `A+H 合并牧原` 与 `万洲国际`）并发布周报图文动态：
 
 - `1_首次扫码登录B站.bat`：首次扫码登录并保存本机 Edge 会话（`bilibili_edge_profile/` 已被 `.gitignore` 忽略，绝不入库）。
 - `2_试跑生成截图与文案(不发布).bat`：执行 `--dry-run`，仅在 `local_autopost/output/` 生成截图与配文预览。
