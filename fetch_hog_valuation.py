@@ -299,6 +299,26 @@ def get_cofco_segments() -> dict:
     }
 
 
+# 国家统计局《流通领域重要生产资料市场价格变动情况》— 生猪（外三元）2026年1-11月各月旬度均值（元/kg）
+# 数据来源：国家统计局官网 https://www.stats.gov.cn/sj/zxfb/ （共31旬，2月中旬春节/10月上旬国庆例行停报）
+NATIONAL_HOG_PRICE_2026 = {
+    "source": "国家统计局《流通领域重要生产资料市场价格变动情况》生猪（外三元）2026年1–11月各月旬度均值",
+    "source_url": "https://www.stats.gov.cn/sj/zxfb/",
+    "monthly_cny_kg": {
+        "2026-01": 12.700,  # 上12.5 / 中12.9 / 下12.7
+        "2026-02": 11.400,  # 上12.0 / 下10.8
+        "2026-03": 10.000,  # 上10.4 / 中10.1 / 下9.5
+        "2026-04": 9.300,   # 上9.1 / 中9.0 / 下9.8
+        "2026-05": 9.567,   # 上9.6 / 中9.5 / 下9.6
+        "2026-06": 9.533,   # 上9.5 / 中9.5 / 下9.6
+        "2026-07": 10.767,  # 上10.9 / 中11.0 / 下10.4
+        "2026-08": 10.767,  # 上10.4 / 中11.0 / 下10.9
+        "2026-09": 10.667,  # 上11.0 / 中10.7 / 下10.3
+        "2026-10": 9.550,   # 中9.8 / 下9.3
+        "2026-11": 9.233,   # 上8.7 / 中9.0 / 下10.0
+    },
+}
+
 # 经官方月度生猪销售简报/运营快报及定期报告溯源核对的出栏、均价与2027预计产能数据（出栏/产能单位：万头；均价/成本单位：元/kg）
 SALES_DATA = {
     "MUYUAN": {
@@ -307,6 +327,11 @@ SALES_DATA = {
         "vol_2026_1_11": 7063.20,       # 2026年1-11月累计商品猪销量（11月598.9万头）
         "avg_price_2026_11": 8.93,      # 2026年11月商品猪销售均价（元/kg）
         "avg_price_2026_10": 9.64,      # 2026年10月商品猪销售均价（元/kg）
+        "monthly_prices_2026": {
+            "2026-01": 12.57, "2026-02": 11.59, "2026-03": 9.91, "2026-04": 9.45,
+            "2026-05": 9.80, "2026-06": 9.69, "2026-07": 10.64, "2026-08": 10.30,
+            "2026-09": 10.36, "2026-10": 9.64, "2026-11": 8.93,
+        },
         "avg_price_label": "商品猪销售均价",
         "cost_mid_cny_kg": 11.40,       # 2026年11月完全成本中枢（元/kg）
         "cost_ref": "约11.4元/kg（2026年11月）",
@@ -339,6 +364,11 @@ SALES_DATA = {
         "vol_2026_1_11": 373.68,        # 2026年1-11月累计商品肥猪销量（11月25.72万头）
         "avg_price_2026_11": 9.99,      # 2026年11月商品肥猪销售均价（元/kg）
         "avg_price_2026_10": 10.11,     # 2026年10月商品肥猪销售均价（元/kg）
+        "monthly_prices_2026": {
+            "2026-01": 12.71, "2026-02": 11.28, "2026-03": 10.10, "2026-04": 9.00,
+            "2026-05": 9.37, "2026-06": 8.92, "2026-07": 9.96, "2026-08": 10.98,
+            "2026-09": 11.05, "2026-10": 10.11, "2026-11": 9.99,
+        },
         "avg_price_label": "商品肥猪销售均价",
         "cost_mid_cny_kg": 11.95,       # 2026年下半年完全成本中枢（9月11.92/目标12.0）
         "cost_ref": "约11.9-12.0元/kg（2026年目标及下半年水平）",
@@ -372,6 +402,11 @@ SALES_DATA = {
         "vol_2026_1_11": 566.10,
         "avg_price_2026_11": 8.91,      # 2026年11月商品标猪销售均价（元/kg）
         "avg_price_2026_10": 9.56,      # 2026年10月商品标猪销售均价（元/kg）
+        "monthly_prices_2026": {
+            "2026-01": 12.02, "2026-02": 12.02,  # 1-2月合并披露商品大猪均价12.02元/kg
+            "2026-03": 9.57, "2026-04": 9.37, "2026-05": 9.60, "2026-06": 9.46,
+            "2026-07": 10.59, "2026-08": 10.55, "2026-09": 10.53, "2026-10": 9.56, "2026-11": 8.91,
+        },
         "avg_price_label": "商品标猪销售均价",
         "cost_mid_cny_kg": 12.75,       # 未按月披露精确值；此前季度及券商测算约12.5-13.0元/kg区间中枢
         "cost_ref": "约12.5-13.0元/kg（季度区间，未按月披露精确值）",
@@ -400,6 +435,11 @@ SALES_DATA = {
         "vol_2026_1_11": 154.22,        # 2026年1-11月累计生猪销量（11月16.25万头）
         "avg_price_2026_11": 10.96,     # 2026年11月商品猪销售均价（元/kg）
         "avg_price_2026_10": 11.67,     # 2026年10月商品猪销售均价（元/kg）
+        "monthly_prices_2026": {
+            "2026-01": 13.33, "2026-02": 12.31, "2026-03": 10.94, "2026-04": 9.75,
+            "2026-05": 10.55, "2026-06": 10.82, "2026-07": 12.81, "2026-08": 12.16,
+            "2026-09": 11.94, "2026-10": 11.67, "2026-11": 10.96,
+        },
         "avg_price_label": "商品猪销售均价",
         "cost_mid_cny_kg": 13.40,       # 2026年11月完全成本13.4元/kg（深交所互动易披露；过半场线<13元、最优场线12.4元）
         "cost_ref": "约13.4元/kg（2026年11月互动易披露；过半场线<13元，最优12.4元）",
@@ -460,6 +500,11 @@ SALES_DATA = {
         "vol_2026_1_11": 1315.87,       # 2026年1-11月累计商品猪销量1315.87万头（11月商品猪119.40万头、10月128.69万头）
         "avg_price_2026_11": 8.89,      # 2026年11月商品猪销售均价（元/kg，环比-6.81%）
         "avg_price_2026_10": 9.54,      # 2026年10月商品猪销售均价（元/kg）
+        "monthly_prices_2026": {
+            "2026-01": 12.48, "2026-02": 11.45, "2026-03": 9.74, "2026-04": 9.15,
+            "2026-05": 9.48, "2026-06": 9.35, "2026-07": 10.42, "2026-08": 10.46,
+            "2026-09": 10.34, "2026-10": 9.54, "2026-11": 8.89,
+        },
         "avg_price_label": "商品猪销售均价",
         "cost_mid_cny_kg": 11.60,       # 2026年10月运营场线出栏肥猪完全成本降至11.6元/kg（9月11.7、Q3为12.0、10月现金成本10.6，来源：2026-12-01投资者关系活动记录表）
         "cost_ref": "约11.6元/kg（2026年10月运营场线，现金成本10.6；西部纵队11.4）",
@@ -492,6 +537,11 @@ SALES_DATA = {
         "vol_2026_1_11": 3335.71,       # 2026年1-11月累计销售肉猪（毛猪和鲜品）3335.71万头（11月358.82万头）
         "avg_price_2026_11": 9.18,      # 2026年11月毛猪销售均价（元/kg）
         "avg_price_2026_10": 9.78,      # 2026年10月毛猪销售均价（元/kg）
+        "monthly_prices_2026": {
+            "2026-01": 12.75, "2026-02": 11.62, "2026-03": 10.11, "2026-04": 9.27,
+            "2026-05": 9.70, "2026-06": 9.62, "2026-07": 10.80, "2026-08": 10.86,
+            "2026-09": 10.75, "2026-10": 9.78, "2026-11": 9.18,
+        },
         "avg_price_label": "毛猪销售均价（销量为毛猪+鲜品纯商品猪口径）",
         "cost_mid_cny_kg": 11.60,       # 2026年末肉猪综合成本降至约5.8元/斤（11.6元/kg，投资者调研/互动交流口径）
         "cost_ref": "约11.6元/kg（约5.8元/斤，2026年末调研口径）",
@@ -526,6 +576,10 @@ SALES_DATA = {
         "vol_ttm_override": 1161.69,    # 2025.9-12月(1022.44 - 637.04 = 385.40) + 2026.1-8月(776.29) = 1161.69万头（官方滚动12月）
         "avg_price_2026_11": None,      # 9-11月未发港交所月度快报；最新披露为2026年8月10.94元/kg（不与11月混列）
         "avg_price_2026_10": None,
+        "monthly_prices_2026": {
+            "2026-01": 12.74, "2026-02": 11.51, "2026-03": 10.06, "2026-04": 9.22,
+            "2026-05": 9.42, "2026-06": 9.63, "2026-07": 10.44, "2026-08": 10.94,
+        },
         "avg_price_label": "最新月报披露至2026年8月（商品肉猪均价10.94元/kg、销量93.50万头/收入13.25亿，9-11月未发月报）",
         "cost_mid_cny_kg": 11.50,       # 2026H1完全成本11.89 → 9月约11.6 → 10月降至约11.5元/kg，稳居行业第一梯队
         "cost_ref": "约11.5元/kg（2026年10月调研，仅次于牧原）",
@@ -558,6 +612,9 @@ SALES_DATA = {
         "vol_2026_1_11": 683.15,        # 2026年1-11月累计销售商品猪683.15万头（其中仔猪223.32万头，占32.7%）
         "avg_price_2026_11": 8.00,      # 2026年11月综合销售均价8.00元/kg（其中商品肥猪均价8.22元/kg）
         "avg_price_2026_10": 8.84,      # 2026年10月综合销售均价8.84元/kg（商品肥猪9.03元/kg）
+        "ytd_avg_price_2026_override": 9.89,  # 2026年1-11月官方累计商品肥猪均价9.89元/kg（不含仔猪，与同业商品猪同口径；含仔猪综合均价10.30元/kg）
+        "ytd_price_months": 11,
+        "ytd_price_note": "采用官方披露的2026年1–11月商品肥猪累计均价 9.89 元/kg（剔除仔猪溢价以对齐同业；含仔猪综合均价 10.30 元/kg）",
         "avg_price_label": "综合销售均价（11月肥猪8.22元/kg，销量含仔猪10.36万头占18.2%）",
         "cost_mid_cny_kg": 12.40,       # 2026年10月育肥完全成本12.4元/kg（含空栏费用影响0.53元/kg，来源：2026-11-18深交所互动易）
         "cost_ref": "约12.4元/kg（2026年10月育肥，含空栏费0.53）",
@@ -659,6 +716,56 @@ def compute_weight_metrics(sales: dict) -> dict:
     }
 
 
+def compute_ytd_price_spread(sales: dict) -> dict:
+    """计算企业2026年至今销售均价与国家统计局同期全国外三元生猪均价的差值（元/kg）"""
+    nat_monthly = NATIONAL_HOG_PRICE_2026["monthly_cny_kg"]
+    override_avg = sales.get("ytd_avg_price_2026_override")
+    monthly = sales.get("monthly_prices_2026") or {}
+
+    if override_avg is not None:
+        m_cnt = int(sales.get("ytd_price_months", 11))
+        months = sorted(nat_monthly.keys())[:m_cnt]
+        comp_avg = float(override_avg)
+        nat_avg = sum(nat_monthly[m] for m in months) / len(months)
+        period = f"2026年1-{m_cnt}月"
+        note = sales.get("ytd_price_note") or f"{period}累计均价 {comp_avg:.2f} 元/kg 对比国家统计局同期全国外三元均价 {nat_avg:.2f} 元/kg"
+        return {
+            "ytd_avg_price_cny_kg": round(comp_avg, 2),
+            "national_avg_price_cny_kg": round(nat_avg, 2),
+            "ytd_price_vs_national_cny_kg": round(comp_avg - nat_avg, 2),
+            "ytd_price_period": period,
+            "ytd_price_note": note,
+        }
+
+    common_months = sorted(m for m in monthly.keys() if m in nat_monthly and monthly[m] is not None)
+    if not common_months:
+        return {
+            "ytd_avg_price_cny_kg": None,
+            "national_avg_price_cny_kg": None,
+            "ytd_price_vs_national_cny_kg": None,
+            "ytd_price_period": None,
+            "ytd_price_note": sales.get("avg_price_label") or "月报未披露中国市场公斤均价",
+        }
+
+    comp_avg = sum(float(monthly[m]) for m in common_months) / len(common_months)
+    nat_avg = sum(float(nat_monthly[m]) for m in common_months) / len(common_months)
+    first_m = int(common_months[0].split("-")[1])
+    last_m = int(common_months[-1].split("-")[1])
+    period = f"2026年{first_m}-{last_m}月"
+    diff = comp_avg - nat_avg
+    note = (
+        f"{period}各月均价算术均值 {comp_avg:.2f} 元/kg 减 国家统计局同期全国外三元均价 {nat_avg:.2f} 元/kg"
+        f" = {diff:+.2f} 元/kg"
+    )
+    return {
+        "ytd_avg_price_cny_kg": round(comp_avg, 2),
+        "national_avg_price_cny_kg": round(nat_avg, 2),
+        "ytd_price_vs_national_cny_kg": round(diff, 2) + 0.0,
+        "ytd_price_period": period,
+        "ytd_price_note": note,
+    }
+
+
 def main():
     use_local = "--local" in sys.argv
     existing_snap_path = os.path.join(OUT_DIR, "raw_snapshot.json")
@@ -740,6 +847,7 @@ def main():
     for key, label, comp_key, basis_note in entities:
         sales = SALES_DATA[comp_key]
         wt_info = compute_weight_metrics(sales)
+        ytd_p_info = compute_ytd_price_spread(sales)
         bs = bs_map[comp_key]
         vol_2025 = sales["vol_2025_full"]
         ytd_months = int(sales.get("vol_ytd_months", 11))
@@ -828,6 +936,11 @@ def main():
             "2026年11月销售均价(元/kg)": p11,
             "2026年10月销售均价(元/kg)": p10,
             "11月均价环比(%)": p_mom,
+            "2026年均价(元/kg)": ytd_p_info["ytd_avg_price_cny_kg"],
+            "全国同期均价(元/kg)": ytd_p_info["national_avg_price_cny_kg"],
+            "年均价差_较全国(元/kg)": ytd_p_info["ytd_price_vs_national_cny_kg"],
+            "年均价统计周期": ytd_p_info["ytd_price_period"],
+            "年均价差说明": ytd_p_info["ytd_price_note"],
             "均价口径": sales["avg_price_label"],
             "11月公斤价差_均价减成本(元/kg)": spread_11,
             "11月推算均重(kg/头)": wt_info["weight_2026_11_kg"],
@@ -882,11 +995,13 @@ def main():
         else:
             s_copy["cap_2027_cons_note"] = f"保守情景直接采用 2026年化出栏（{s_copy['cap_2027_cons']} 万头，即 2026年1-{ym}月 ÷ {ym} × 12），不给额外扩产假设"
         s_copy.update(compute_weight_metrics(sv))
+        s_copy.update(compute_ytd_price_spread(sv))
         sales_data_out[ck] = s_copy
 
     snapshot_payload = {
         "run_time": run_time,
         "fx": fx,
+        "national_hog_price_2026": NATIONAL_HOG_PRICE_2026,
         "quote_url": quote_url,
         "quotes": quotes,
         "balance_sheets": bs_map,

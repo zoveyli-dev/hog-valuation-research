@@ -1637,7 +1637,7 @@
                 <th class="col-ev sortable" data-sort-key="net_debt">净负债(亿)<span class="sort-ind">⇅</span></th>
                 <th class="sortable" data-sort-key="debt_ratio">负债率<span class="sort-ind">⇅</span></th>
                 <th class="col-ev sortable" data-sort-key="ev">EV(亿)<span class="sort-ind">⇅</span></th>
-                <th class="sortable" data-sort-key="avg_price">11月均价<span class="sort-ind">⇅</span></th>
+                <th class="sortable" data-sort-key="avg_price" title="企业2026年均价 − 国家统计局同期全国外三元生猪均价（元/kg）">年均价差<span class="sort-ind">⇅</span></th>
                 <th class="sortable" data-sort-key="cost_now">成本参考<span class="sort-ind">⇅</span></th>
                 <th class="sortable" data-sort-key="hist_vol" id="thVol"><span class="th-label">TTM出栏(万)</span><span class="sort-ind">⇅</span></th>
                 <th class="sortable" data-sort-key="hist_mc" id="thMc"><span class="th-label">头均市值</span><span class="sort-ind">⇅</span></th>
@@ -2352,7 +2352,7 @@
           case "net_debt": return r["净有息负债(亿元)"] || 0;
           case "debt_ratio": return r["资产负债率(%)"] || 0;
           case "ev": return r._hogEvYi || 0;
-          case "avg_price": return r["2026年11月销售均价(元/kg)"] ?? -1;
+          case "avg_price": return r["年均价差_较全国(元/kg)"] ?? -999;
           case "cost_now": return r["当前完全成本中枢(元/kg)"] ?? 999;
           case "hist_vol": return bm.vol || 0;
           case "hist_mc": return bm.mc || 0;
@@ -2689,9 +2689,9 @@
         const minMcRow = pool.reduce((a, b) => getBasisMetrics(a, state.basis).mc < getBasisMetrics(b, state.basis).mc ? a : b);
         const maxMcRow = pool.reduce((a, b) => getBasisMetrics(a, state.basis).mc > getBasisMetrics(b, state.basis).mc ? a : b);
 
-        const pricePool = pool.filter((r) => r["2026年11月销售均价(元/kg)"] !== null && r["2026年11月销售均价(元/kg)"] !== undefined);
-        const maxPriceRow = pricePool.length ? pricePool.reduce((a, b) => a["2026年11月销售均价(元/kg)"] > b["2026年11月销售均价(元/kg)"] ? a : b) : null;
-        const minPriceRow = pricePool.length ? pricePool.reduce((a, b) => a["2026年11月销售均价(元/kg)"] < b["2026年11月销售均价(元/kg)"] ? a : b) : null;
+        const pricePool = pool.filter((r) => r["年均价差_较全国(元/kg)"] !== null && r["年均价差_较全国(元/kg)"] !== undefined);
+        const maxPriceRow = pricePool.length ? pricePool.reduce((a, b) => a["年均价差_较全国(元/kg)"] > b["年均价差_较全国(元/kg)"] ? a : b) : null;
+        const minPriceRow = pricePool.length ? pricePool.reduce((a, b) => a["年均价差_较全国(元/kg)"] < b["年均价差_较全国(元/kg)"] ? a : b) : null;
 
         const myA = rows.find((r) => r["代码"] === "002714.SZ");
         const myH = rows.find((r) => r["代码"] === "02714.HK");
@@ -2726,21 +2726,23 @@
 
         let c3 = "";
         if (maxPriceRow) {
+          const maxDiff = maxPriceRow["年均价差_较全国(元/kg)"];
+          const maxDiffStr = `${maxDiff > 0 ? "+" : ""}${maxDiff.toFixed(2)}`;
           const priceSub = maxPriceRow["代码"] === minPriceRow["代码"]
-            ? `10月 ${maxPriceRow["2026年10月销售均价(元/kg)"].toFixed(2)} 元`
-            : `较${escHtml(cleanStockName(minPriceRow["简称"]))} +${(maxPriceRow["2026年11月销售均价(元/kg)"] - minPriceRow["2026年11月销售均价(元/kg)"]).toFixed(2)} 元`;
+            ? `企均 ${maxPriceRow["2026年均价(元/kg)"].toFixed(2)} / 全国 ${maxPriceRow["全国同期均价(元/kg)"].toFixed(2)}`
+            : `企均 ${maxPriceRow["2026年均价(元/kg)"].toFixed(2)} · 全国 ${maxPriceRow["全国同期均价(元/kg)"].toFixed(2)}`;
           c3 = `
             <div class="kpi-cell">
-              <div class="kpi-label">11月最高销售均价</div>
-              <div class="kpi-val num">${maxPriceRow["2026年11月销售均价(元/kg)"].toFixed(2)}<span class="kpi-unit">元/kg</span></div>
+              <div class="kpi-label">最高年均价差（较全国）</div>
+              <div class="kpi-val num">${maxDiffStr}<span class="kpi-unit">元/kg</span></div>
               <div class="kpi-sub"><strong>${escHtml(cleanStockName(maxPriceRow["简称"]))}</strong> · ${priceSub}</div>
             </div>`;
         } else {
           c3 = `
             <div class="kpi-cell">
-              <div class="kpi-label">11月销售均价</div>
+              <div class="kpi-label">年均价差（较全国）</div>
               <div class="kpi-val num" style="color:var(--ink-muted)">未披露</div>
-              <div class="kpi-sub"><strong>${escHtml(cleanStockName(pool[0]["简称"]))}</strong> · 月报仅披露销量与收入</div>
+              <div class="kpi-sub"><strong>${escHtml(cleanStockName(pool[0]["简称"]))}</strong> · 月报未披露中国公斤均价</div>
             </div>`;
         }
 
@@ -2796,19 +2798,18 @@
           const debtRatioCls = r["资产负债率(%)"] >= 65 ? "val-warn" : "td-muted";
           const costShort = shortCostLabel(r["参考完全成本"]);
           const spread = r["11月公斤价差_均价减成本(元/kg)"];
-          const spreadText = spread !== null && spread !== undefined ? `价差 ${spread > 0 ? "+" : ""}${spread.toFixed(2)}` : "-";
+          const spreadText = spread !== null && spread !== undefined ? `11月价差 ${spread > 0 ? "+" : ""}${spread.toFixed(2)}` : "-";
           const p11 = r["2026年11月销售均价(元/kg)"];
-          const p10 = r["2026年10月销售均价(元/kg)"];
-          const mom = r["11月均价环比(%)"];
-          const w11 = r["11月推算均重(kg/头)"];
-          const hasPrice = p11 !== null && p11 !== undefined;
-          const momSign = (mom ?? 0) > 0 ? "+" : "";
-          const momCls = (mom ?? 0) > 0 ? "txt-neg" : "txt-pos";
-          const weightSubTag = w11 !== null && w11 !== undefined
-            ? `<span style="color:var(--ink-muted)"> · ${w11.toFixed(1)}kg</span>`
-            : `<span style="color:var(--ink-muted)"> · 未披露收入</span>`;
-          const priceTitle = hasPrice
-            ? `${r["均价口径"]} · 10月 ${p10.toFixed(2)} 元/kg${r["均重口径说明"] ? " | " + r["均重口径说明"] : ""}`
+          const ytdAvg = r["2026年均价(元/kg)"];
+          const natAvg = r["全国同期均价(元/kg)"];
+          const ytdDiff = r["年均价差_较全国(元/kg)"];
+          const ytdPeriod = r["年均价统计周期"] || "";
+          const hasYtdDiff = ytdDiff !== null && ytdDiff !== undefined;
+          const ytdDiffSign = (ytdDiff ?? 0) > 0 ? "+" : "";
+          const ytdDiffCls = (ytdDiff ?? 0) > 0.005 ? "txt-pos" : ((ytdDiff ?? 0) < -0.005 ? "txt-neg" : "");
+          const shortPeriodTag = ytdPeriod.replace(/^2026年/, "");
+          const priceTitle = hasYtdDiff
+            ? `${r["年均价差说明"] || ""}${p11 !== null && p11 !== undefined ? ` | 11月均价 ${p11.toFixed(2)} 元/kg` : ""}${r["均重口径说明"] ? " | " + r["均重口径说明"] : ""}`
             : `${r["均价口径"]}${r["均重口径说明"] ? " | " + r["均重口径说明"] : ""}`;
 
           const codeSub = r["代码"] === "002714.SZ+02714.HK"
@@ -2823,10 +2824,8 @@
             pctHtml = `<div class="cell-sub ${pCls}">${pc > 0 ? "+" : ""}${pc.toFixed(2)}%</div>`;
           }
 
-          const noPriceMain = r._compKey === "DEKON" ? "8月 10.94" : (r._compKey === "WHGROUP" ? "全球业务" : "未披露");
-          const noPriceSub = r._compKey === "DEKON"
-            ? "未发11月 · 129.5kg"
-            : (r._compKey === "WHGROUP" ? "北美史密斯菲尔德" : "含仔猪41.5%");
+          const noPriceMain = r._compKey === "WHGROUP" ? "全球业务" : "未披露";
+          const noPriceSub = r._compKey === "WHGROUP" ? "北美史密斯菲尔德" : "含仔猪41.5%";
 
           return `
             <tr class="${isRef ? 'row-ref' : ''}" data-idx="${idx}" data-code="${escHtml(r["代码"])}">
@@ -2847,8 +2846,8 @@
               <td class="num ${debtRatioCls}">${r["资产负债率(%)"].toFixed(1)}%</td>
               <td class="num td-muted col-ev ${evHiddenCls}" title="生猪对应市值 + 净有息负债">${fmt2(r._hogEvYi)}</td>
               <td class="num" title="${escHtml(priceTitle)}">
-                ${hasPrice
-                  ? `<div class="cell-main">${p11.toFixed(2)}</div><div class="cell-sub"><span class="${momCls}">${momSign}${mom.toFixed(1)}%</span>${weightSubTag}</div>`
+                ${hasYtdDiff
+                  ? `<div class="cell-main ${ytdDiffCls}">${ytdDiffSign}${ytdDiff.toFixed(2)}</div><div class="cell-sub">企${ytdAvg.toFixed(2)} · 均${natAvg.toFixed(2)}${shortPeriodTag === "1-8月" ? " (1-8)" : ""}</div>`
                   : `<div class="cell-main" style="color:var(--ink-muted);font-weight:500;">${noPriceMain}</div><div class="cell-sub">${noPriceSub}</div>`}
               </td>
               <td class="num" title="${escHtml(r["参考完全成本"])}">
@@ -2959,7 +2958,7 @@
               <div class="tooltip-row"><span>${meta.short}出栏</span><strong class="num">${fmt2(bm.vol)} 万头</strong></div>
               <div class="tooltip-row"><span>生猪头均市值</span><strong class="num">${fmtInt(bm.mc)} 元</strong></div>
               ${evRows}
-              <div class="tooltip-row"><span>11月均价</span><strong class="num">${r["2026年11月销售均价(元/kg)"] !== null && r["2026年11月销售均价(元/kg)"] !== undefined ? r["2026年11月销售均价(元/kg)"].toFixed(2) + " 元/kg" : "月报未披露"}</strong></div>
+              <div class="tooltip-row"><span>年均价差(较全国)</span><strong class="num">${r["年均价差_较全国(元/kg)"] !== null && r["年均价差_较全国(元/kg)"] !== undefined ? (r["年均价差_较全国(元/kg)"] > 0 ? "+" : "") + r["年均价差_较全国(元/kg)"].toFixed(2) + " 元/kg（企均 " + r["2026年均价(元/kg)"].toFixed(2) + "）" : "未披露"}</strong></div>
             `);
           });
           el.addEventListener("mousemove", moveTooltip);
@@ -3534,14 +3533,16 @@
         const items = [];
         const teaserParts = [];
 
-        const priced = selected.filter((r) => r["2026年11月销售均价(元/kg)"] !== null && r["2026年11月销售均价(元/kg)"] !== undefined);
+        const priced = selected.filter((r) => r["年均价差_较全国(元/kg)"] !== null && r["年均价差_较全国(元/kg)"] !== undefined);
         if (priced.length > 0) {
-          const maxP = priced.reduce((a, b) => a["2026年11月销售均价(元/kg)"] > b["2026年11月销售均价(元/kg)"] ? a : b);
-          const minP = priced.reduce((a, b) => a["2026年11月销售均价(元/kg)"] < b["2026年11月销售均价(元/kg)"] ? a : b);
+          const maxP = priced.reduce((a, b) => a["年均价差_较全国(元/kg)"] > b["年均价差_较全国(元/kg)"] ? a : b);
+          const minP = priced.reduce((a, b) => a["年均价差_较全国(元/kg)"] < b["年均价差_较全国(元/kg)"] ? a : b);
           if (maxP["代码"] !== minP["代码"]) {
-            const diffP = (maxP["2026年11月销售均价(元/kg)"] - minP["2026年11月销售均价(元/kg)"]).toFixed(2);
-            items.push(`<li><strong>11 月均价分化：</strong>${escHtml(cleanStockName(maxP["简称"]))}（${maxP["2026年11月销售均价(元/kg)"].toFixed(2)} 元/kg）高于 ${escHtml(cleanStockName(minP["简称"]))}（${minP["2026年11月销售均价(元/kg)"].toFixed(2)} 元/kg）约 <strong class="num">+${diffP} 元/kg</strong>。</li>`);
-            teaserParts.push(`均价差 +${diffP} 元/kg`);
+            const maxD = maxP["年均价差_较全国(元/kg)"];
+            const minD = minP["年均价差_较全国(元/kg)"];
+            const gapP = (maxD - minD).toFixed(2);
+            items.push(`<li><strong>年均价差分化（较全国外三元）：</strong>${escHtml(cleanStockName(maxP["简称"]))}（<strong class="num">${maxD > 0 ? "+" : ""}${maxD.toFixed(2)} 元/kg</strong>）高于 ${escHtml(cleanStockName(minP["简称"]))}（<strong class="num">${minD > 0 ? "+" : ""}${minD.toFixed(2)} 元/kg</strong>）约 <strong class="num">+${gapP} 元/kg</strong>。</li>`);
+            teaserParts.push(`年均价差极差 +${gapP} 元/kg`);
           }
         }
 
@@ -3692,8 +3693,10 @@
           </div>
 
           <div class="audit-section">
-            <h4>② 销售均价、公斤价差与头均重量反推</h4>
+            <h4>② 年均价差（较全国）、11月均价与头均重量反推</h4>
             <div class="kv-grid">
+              <div class="kv-item"><span class="kv-k">年均价差（较全国）</span><span class="kv-v num ${r["年均价差_较全国(元/kg)"] !== null && r["年均价差_较全国(元/kg)"] !== undefined ? (r["年均价差_较全国(元/kg)"] < 0 ? "txt-neg" : "txt-pos") : ""}">${r["年均价差_较全国(元/kg)"] !== null && r["年均价差_较全国(元/kg)"] !== undefined ? `${r["年均价差_较全国(元/kg)"] > 0 ? "+" : ""}${r["年均价差_较全国(元/kg)"].toFixed(2)} 元/kg（${escHtml(r["年均价统计周期"] || "")}）` : "未披露"}</span></div>
+              <div class="kv-item"><span class="kv-k">企业年均价 / 全国同期</span><span class="kv-v num">${r["2026年均价(元/kg)"] !== null && r["2026年均价(元/kg)"] !== undefined ? `${r["2026年均价(元/kg)"].toFixed(2)} / ${r["全国同期均价(元/kg)"].toFixed(2)} 元/kg` : escHtml(r["年均价差说明"] || r["均价口径"])}</span></div>
               <div class="kv-item"><span class="kv-k">11月销售均价</span><span class="kv-v num">${p11 !== null && p11 !== undefined ? p11.toFixed(2) + " 元/kg" : "月报未披露"}</span></div>
               <div class="kv-item"><span class="kv-k">10月 / 环比</span><span class="kv-v num">${p10 !== null && p10 !== undefined && mom !== null && mom !== undefined ? `${p10.toFixed(2)} 元 · ${mom > 0 ? "+" : ""}${mom.toFixed(2)}%` : escHtml(r["均价口径"])}</span></div>
               <div class="kv-item"><span class="kv-k">参考完全成本</span><span class="kv-v">${escHtml(r["参考完全成本"])}</span></div>
