@@ -4280,6 +4280,10 @@
         checkMatchesCurrentScenario();
       }
       const urlParams = new URLSearchParams(location.search || "");
+      const capModeParam = urlParams.get("capMode");
+      if (capModeParam && ["sotp", "rev_ratio", "raw"].includes(capModeParam)) {
+        state.hogCapMode = capModeParam;
+      }
       const excludeParam = urlParams.get("exclude");
       if (excludeParam && state.snapshot) {
         const exSet = new Set(excludeParam.split(",").map((s) => s.trim()).filter(Boolean));
@@ -4291,8 +4295,11 @@
       }
       renderAll();
       if (urlParams.get("shot") === "table") {
+        const modeDesc = state.hogCapMode === "raw"
+          ? "原总市值口径（不扣除非猪业务）"
+          : `${getHogCapModeShortLabel()} 纯养猪口径`;
         document.getElementById("tableContextHint").textContent =
-          `${BASIS_META[state.basis].short} · ${getHogCapModeShortLabel()} 纯养猪口径 · 均价/成本单位 元/kg · 在线看板 hog-valuation-research.pages.dev`;
+          `${BASIS_META[state.basis].short} · ${modeDesc} · 均价/成本单位 元/kg · 在线看板 hog-valuation-research.pages.dev`;
       }
 
       if (location.protocol === "http:" || location.protocol === "https:") {
