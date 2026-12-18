@@ -1142,6 +1142,9 @@ def main():
             "财报API溯源": bs["source_url"],
         })
 
+    # 默认按折合人民币总市值倒序排列（看板默认视图、CSV及每周周报图片均保持市值从高到低）
+    results.sort(key=lambda r: float(r.get("折合人民币总市值(亿元)") or 0.0), reverse=True)
+
     # 为 sales_data 补充动态计算的 2026年化出栏 与 近3月反推均重明细
     sales_data_out = {}
     for ck, sv in SALES_DATA.items():
