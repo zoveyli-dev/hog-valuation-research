@@ -8,6 +8,8 @@ const QQ_MAP = [
   ["hk02419", "02419.HK"],
   ["sh603477", "603477.SH"],
   ["sh605296", "605296.SH"],
+  ["sz000048", "000048.SZ"],
+  ["sz002548", "002548.SZ"],
   ["hk01610", "01610.HK"],
   ["sz001201", "001201.SZ"],
   ["sz002567", "002567.SZ"],
@@ -68,7 +70,7 @@ async function fetchFromTencent() {
 }
 
 async function fetchFromEastmoney() {
-  const secids = "0.002714,116.02714,0.300498,116.02419,1.603477,1.605296,116.01610,0.001201,0.002567,0.000876,0.002124,116.00288";
+  const secids = "0.002714,116.02714,0.300498,116.02419,1.603477,1.605296,0.000048,0.002548,116.01610,0.001201,0.002567,0.000876,0.002124,116.00288";
   const hosts = ["https://push2delay.eastmoney.com", "https://push2.eastmoney.com"];
   let lastErr = null;
   for (const host of hosts) {

@@ -1879,6 +1879,8 @@
         TANGRENSHEN: "唐人神",
         TECHBANK: "天邦食品",
         DONGRUI: "东瑞股份",
+        KINGKEY: "京基智农",
+        JINXINNONG: "金新农",
         WHGROUP: "万洲国际"
       };
       const REGIONAL_PREMIUM = {
@@ -1892,6 +1894,8 @@
         TANGRENSHEN: 0.0,
         TECHBANK: 0.0,
         DONGRUI: 2.0,
+        KINGKEY: 0.4,
+        JINXINNONG: 0.5,
         WHGROUP: 0.0
       };
       const DEFAULT_COST_2027_DESIGN = {
@@ -1905,6 +1909,8 @@
         TANGRENSHEN: 12.00,
         TECHBANK: 11.80,
         DONGRUI: 12.00,
+        KINGKEY: 11.80,
+        JINXINNONG: 12.00,
         WHGROUP: 11.00
       };
       const DEFAULT_WEIGHT_2027_3M = {
@@ -1918,6 +1924,8 @@
         TANGRENSHEN: 120.0,
         TECHBANK: 94.3,
         DONGRUI: 121.6,
+        KINGKEY: 125.2,
+        JINXINNONG: 120.0,
         WHGROUP: 125.0
       };
       const SCENARIO_PRICES_2027 = {
@@ -1984,6 +1992,8 @@
         if (code.includes("02419")) return "DEKON";
         if (code.includes("603477")) return "JUXING";
         if (code.includes("605296")) return "SHENNONG";
+        if (code.includes("000048")) return "KINGKEY";
+        if (code.includes("002548")) return "JINXINNONG";
         if (code.includes("01610")) return "COFCO";
         if (code.includes("002567")) return "TANGRENSHEN";
         if (code.includes("000876")) return "NEWHOPE";
@@ -2811,7 +2821,7 @@
           const realGap = hasRealCost && costMidVal !== null && costMidVal !== undefined ? (realCost - costMidVal) : null;
           const realGapCls = realGap !== null && realGap >= 0.6 ? "val-warn" : "";
           const realNoMain = r._compKey === "WHGROUP" ? "不适用" : "未披露";
-          const realNoSub = r._compKey === "WHGROUP" ? "北美业务" : "无公斤均价";
+          const realNoSub = r._compKey === "WHGROUP" ? "北美业务" : (r._compKey === "JINXINNONG" ? "饲料/仔猪为主" : "无公斤均价");
           const spread = r["11月公斤价差_均价减成本(元/kg)"];
           const spreadText = spread !== null && spread !== undefined ? `11月价差 ${spread > 0 ? "+" : ""}${spread.toFixed(2)}` : "-";
           const p11 = r["2026年11月销售均价(元/kg)"];
