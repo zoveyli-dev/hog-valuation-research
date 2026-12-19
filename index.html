@@ -1645,7 +1645,6 @@
                 <th class="sortable" data-sort-key="stock_price" title="按折合人民币股价排序">最新价<span class="sort-ind">⇅</span></th>
                 <th class="sortable" data-sort-key="mkt_cap" title="全公司折合人民币总市值">总市值(亿)<span class="sort-ind">⇅</span></th>
                 <th class="sortable" data-sort-key="hog_cap" title="扣除非生猪业务后的生猪养殖对应市值">生猪市值(亿)<span class="sort-ind">⇅</span></th>
-                <th class="col-ev sortable" data-sort-key="net_debt">净负债(亿)<span class="sort-ind">⇅</span></th>
                 <th class="sortable" data-sort-key="debt_ratio">负债率<span class="sort-ind">⇅</span></th>
                 <th class="col-ev sortable" data-sort-key="ev">EV(亿)<span class="sort-ind">⇅</span></th>
                 <th class="sortable" data-sort-key="avg_price" title="企业2026年均价 − 国家统计局同期全国外三元生猪均价（元/kg）">年均价差<span class="sort-ind">⇅</span></th>
@@ -2367,7 +2366,7 @@
         return { vol: er["TTM滚动12月出栏(万头)"], mc: er._mcTtm, ev: er._evTtm };
       }
 
-      const ASC_SORT_CURRENT = new Set(["name", "debt_ratio", "net_debt", "cost_now", "hist_mc", "hist_ev"]);
+      const ASC_SORT_CURRENT = new Set(["name", "debt_ratio", "cost_now", "real_cost", "cash_cost", "hist_mc", "hist_ev"]);
       const ASC_SORT_27 = new Set(["name", "cost27", "mc27", "ev27", "pe27", "ev_profit27"]);
 
       function getSortValueCurrent(r, key) {
@@ -2884,7 +2883,6 @@
                 <div class="cell-main">${fmt2(r._hogCapYi)}</div>
                 <div class="cell-sub">${r._nonHogDeductYi > 0 ? `-${r._nonHogDeductYi.toFixed(1)}亿 · ${r._hogCapRatioPct.toFixed(0)}%` : "100%"}</div>
               </td>
-              <td class="num td-muted col-ev ${evHiddenCls}">${fmt2(r["净有息负债(亿元)"])}</td>
               <td class="num ${debtRatioCls}">${r["资产负债率(%)"].toFixed(1)}%</td>
               <td class="num td-muted col-ev ${evHiddenCls}" title="生猪对应市值 + 净有息负债">${fmt2(r._hogEvYi)}</td>
               <td class="num" title="${escHtml(priceTitle)}">
