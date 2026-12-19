@@ -1474,8 +1474,19 @@
       background: #f1f5f9;
     }
     body.shot-table-mode .page {
+      position: relative;
       max-width: 1220px;
       padding: 20px 24px 16px;
+    }
+    body.shot-table-mode .page::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 30;
+      background-repeat: repeat;
+      background-size: 320px 190px;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='190' viewBox='0 0 320 190'%3E%3Ctext x='160' y='105' text-anchor='middle' font-family='Microsoft YaHei, PingFang SC, sans-serif' font-size='20' font-weight='700' fill='%230f172a' fill-opacity='0.065' transform='rotate(-22 160 95)'%3EB%E7%AB%99%E9%B2%A8%E7%8C%AB%E7%9A%84%E5%B0%8F%E7%8B%97%E8%9B%87%3C/text%3E%3C/svg%3E");
     }
     body.shot-table-mode .topbar {
       margin-bottom: 12px;
