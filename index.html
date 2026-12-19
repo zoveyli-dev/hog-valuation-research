@@ -1475,7 +1475,7 @@
     }
     body.shot-table-mode .page {
       position: relative;
-      max-width: 1220px;
+      max-width: 1320px;
       padding: 20px 24px 16px;
     }
     body.shot-table-mode .page::after {
@@ -1651,6 +1651,7 @@
                 <th class="sortable" data-sort-key="avg_price" title="企业2026年均价 − 国家统计局同期全国外三元生猪均价（元/kg）">年均价差<span class="sort-ind">⇅</span></th>
                 <th class="sortable" data-sort-key="cost_now">成本参考<span class="sort-ind">⇅</span></th>
                 <th class="sortable" data-sort-key="real_cost" title="基于26Q3/26H1利润表与官方月报总重量倒推的财报真实完全成本（含全部期间费用）">真实成本<span class="sort-ind">⇅</span></th>
+                <th class="sortable" data-sort-key="cash_cost" title="当季财报真实完全成本扣除26H1现金流量表单公斤折旧摊销后的付现成本（用于底部现金流压力测试）">现金成本<span class="sort-ind">⇅</span></th>
                 <th class="sortable" data-sort-key="hist_vol" id="thVol"><span class="th-label">TTM出栏(万)</span><span class="sort-ind">⇅</span></th>
                 <th class="sortable" data-sort-key="hist_mc" id="thMc"><span class="th-label">头均市值</span><span class="sort-ind">⇅</span></th>
                 <th class="col-ev sortable" data-sort-key="hist_ev" id="thEv"><span class="th-label">头均EV</span><span class="sort-ind">⇅</span></th>
@@ -2382,6 +2383,7 @@
           case "avg_price": return r["年均价差_较全国(元/kg)"] ?? -999;
           case "cost_now": return r["当前完全成本中枢(元/kg)"] ?? 999;
           case "real_cost": return r["财报真实完全成本(元/kg)"] ?? 999;
+          case "cash_cost": return r["财报现金成本(元/kg)"] ?? 999;
           case "hist_vol": return bm.vol || 0;
           case "hist_mc": return bm.mc || 0;
           case "hist_ev": return bm.ev || 0;
@@ -2833,6 +2835,10 @@
           const realGapCls = realGap !== null && realGap >= 0.6 ? "val-warn" : "";
           const realNoMain = r._compKey === "WHGROUP" ? "不适用" : "未披露";
           const realNoSub = r._compKey === "WHGROUP" ? "北美业务" : (r._compKey === "JINXINNONG" ? "饲料/仔猪为主" : "无公斤均价");
+          const cashCost = r["财报现金成本(元/kg)"];
+          const depKg = r["单公斤折旧摊销(元/kg)"];
+          const hasCashCost = cashCost !== null && cashCost !== undefined;
+          const cashCls = hasCashCost && cashCost <= 11.0 ? "txt-pos" : (hasCashCost && cashCost >= 12.2 ? "val-warn" : "");
           const spread = r["11月公斤价差_均价减成本(元/kg)"];
           const spreadText = spread !== null && spread !== undefined ? `11月价差 ${spread > 0 ? "+" : ""}${spread.toFixed(2)}` : "-";
           const p11 = r["2026年11月销售均价(元/kg)"];
@@ -2893,6 +2899,11 @@
               <td class="num" title="${escHtml(r["财报成本还原说明"] || "")}">
                 ${hasRealCost
                   ? `<div class="cell-main ${realGapCls}">${realCost.toFixed(2)}</div><div class="cell-sub">${realGap !== null ? `${realGap >= 0 ? "+" : ""}${realGap.toFixed(2)} · ` : ""}${escHtml(realCostPeriod)}</div>`
+                  : `<div class="cell-main" style="color:var(--ink-muted);font-weight:500;">${realNoMain}</div><div class="cell-sub">${realNoSub}</div>`}
+              </td>
+              <td class="num" title="${escHtml(r["财报现金成本说明"] || "")}">
+                ${hasCashCost
+                  ? `<div class="cell-main ${cashCls}">${cashCost.toFixed(2)}</div><div class="cell-sub">折旧 ${depKg !== null && depKg !== undefined ? depKg.toFixed(2) : "-"}</div>`
                   : `<div class="cell-main" style="color:var(--ink-muted);font-weight:500;">${realNoMain}</div><div class="cell-sub">${realNoSub}</div>`}
               </td>
               <td class="num td-muted">${fmt2(bm.vol)}</td>
@@ -3742,6 +3753,7 @@
               <div class="kv-item"><span class="kv-k">10月 / 环比</span><span class="kv-v num">${p10 !== null && p10 !== undefined && mom !== null && mom !== undefined ? `${p10.toFixed(2)} 元 · ${mom > 0 ? "+" : ""}${mom.toFixed(2)}%` : escHtml(r["均价口径"])}</span></div>
               <div class="kv-item"><span class="kv-k">参考完全成本</span><span class="kv-v">${escHtml(r["参考完全成本"])}</span></div>
               <div class="kv-item"><span class="kv-k">财报真实完全成本</span><span class="kv-v num ${r["财报真实完全成本(元/kg)"] !== null && r["财报真实完全成本(元/kg)"] !== undefined ? "val-warn" : ""}">${r["财报真实完全成本(元/kg)"] !== null && r["财报真实完全成本(元/kg)"] !== undefined ? `${r["财报真实完全成本(元/kg)"].toFixed(2)} 元/kg（${escHtml(r["财报成本口径周期"] || "")}）` : "无法精准倒推"}</span></div>
+              <div class="kv-item"><span class="kv-k">当季财报现金成本</span><span class="kv-v num">${r["财报现金成本(元/kg)"] !== null && r["财报现金成本(元/kg)"] !== undefined ? `${r["财报现金成本(元/kg)"].toFixed(2)} 元/kg（扣折旧 ${r["单公斤折旧摊销(元/kg)"].toFixed(2)}）` : "无法精准拆出"}</span></div>
               <div class="kv-item"><span class="kv-k">11月公斤价差</span><span class="kv-v">${spreadHtml}</span></div>
               <div class="kv-item"><span class="kv-k">11月推算均重</span><span class="kv-v num">${r["11月推算均重(kg/头)"] !== null && r["11月推算均重(kg/头)"] !== undefined ? r["11月推算均重(kg/头)"].toFixed(1) + " kg/头" : "月报无法直接反推"}</span></div>
               <div class="kv-item"><span class="kv-k">近3月平滑 / 27默认均重</span><span class="kv-v num val-27">${r["近3月平滑均重(kg/头)"] !== null && r["近3月平滑均重(kg/头)"] !== undefined ? r["近3月平滑均重(kg/头)"].toFixed(1) + " kg/头" : "参考 " + r._baseWeight27.toFixed(1) + " kg/头"}</span></div>
@@ -3749,6 +3761,7 @@
             ${weightTableHtml}
             <div class="audit-note" style="margin-top:8px;">
               <strong>财报真实成本还原说明：</strong>${escHtml(r["财报成本还原说明"] || "暂无")}<br>
+              <strong>当季现金成本说明：</strong>${escHtml(r["财报现金成本说明"] || "暂无")}<br>
               <strong>头均重量口径说明：</strong>${escHtml(r["均重口径说明"] || sales.weight_note || "")}
             </div>
           </div>
